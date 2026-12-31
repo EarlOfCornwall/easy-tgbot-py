@@ -1,0 +1,86 @@
+name: Question
+description: Ask a question about using easy-tgbot
+title: "[QUESTION] "
+labels: ["question"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reaching out! Please provide as much detail as possible to help us answer your question.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: What would you like to know about easy-tgbot?
+      placeholder: What do you want to know?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      description: What topic is your question about?
+      options:
+        - Installation and Setup
+        - CLI Usage
+        - TUI Usage
+        - Template Development
+        - Generated Projects
+        - Troubleshooting
+        - Contributing
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: background
+    attributes:
+      label: Background Information
+      description: Provide any relevant background information
+      placeholder: What are you trying to accomplish? What have you tried so far?
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Your environment details (optional)
+      placeholder: |
+        OS: [e.g., Ubuntu 22.04, macOS 13.0, Windows 11]
+        Python version: [e.g., 3.12.0]
+        uv version: [e.g., 0.1.15]
+    validations:
+      required: false
+
+  - type: textarea
+    id: attempts
+    attributes:
+      label: Attempts Made
+      description: What steps have you already taken to find the answer?
+      placeholder: I tried... / I looked at... / I searched for...
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Any other information that might help us answer your question
+      placeholder: Any additional details...
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checklist
+      description: Please confirm the following
+      options:
+        - label: I have searched existing questions and documentation
+          required: true
+        - label: I have provided all the requested information above
+          required: true

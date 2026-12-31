@@ -1,0 +1,135 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.14"
+    
+    - name: Install uv
+      uses: astral-sh/setup-uv@v2
+      with:
+        version: "latest"
+    
+    - name: Install build dependencies
+      run: |
+        uv sync --all-extras --dev
+    
+    - name: Build package
+      run: |
+        uv run python -m build
+    
+    - name: Check package
+      run: |
+        uv run twine check dist/*
+    
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: dist
+        path: dist/
+
+  create-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Download build artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: dist
+        path: dist/
+    
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: ${{ github.ref_name }}
+        name: Release ${{ github.ref_name }}
+        body: |
+          ## easy-tgbot ${{ github.ref_name }}
+          
+          This is an automated release of easy-tgbot.
+          
+          ### What's Changed
+          
+          ### Installation
+          
+          ```bash
+          pip install easy-tgbot
+          ```
+          
+          ### Usage
+          
+          ```bash
+          easy-tgbot new my-bot -t hello
+          ```
+          
+          ### Documentation
+          
+          Full documentation is available at: https://earl-of-cornwall.github.io/easy-tgbot-py/
+          
+          ### Changelog
+          
+          See the [CHANGELOG.md](CHANGELOG.md) for details.
+          
+          ### License
+          
+          This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+        draft: false
+        prerelease: false
+        files: dist/*
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-pypi:
+    needs: create-release
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    
+    environment:
+      name: pypi
+      url: https://pypi.org/p/easy-tgbot
+    
+    permissions:
+      id-token: write
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.14"
+    
+    - name: Install uv
+      uses: astral-sh/setup-uv@v2
+      with:
+        version: "latest"
+    
+    - name: Install build dependencies
+      run: |
+        uv sync --all-extras --dev
+    
+    - name: Build package
+      run: |
+        uv run python -m build
+    
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        password: ${{ secrets.PYPI_API_TOKEN }}

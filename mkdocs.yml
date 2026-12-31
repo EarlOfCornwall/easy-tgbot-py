@@ -1,0 +1,89 @@
+site_name: easy-tgbot
+site_description: Create production-ready Telegram bots in seconds
+site_author: EarlOfCornwall
+site_url: https://earl-of-cornwall.github.io/easy-tgbot-py/
+
+repo_name: EarlOfCornwall/easy-tgbot-py
+repo_url: https://github.com/EarlOfCornwall/easy-tgbot-py
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - CLI Reference: cli.md
+  - TUI Guide: tui.md
+  - Templates: templates.md
+  - Template Development: development.md
+  - Contributing: contributing.md
+  - Changelog: changelog.md
+  - Troubleshooting: troubleshooting.md
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: blue
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: blue
+
+plugins:
+  - search:
+      lang:
+        - en
+        - ru
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/EarlOfCornwall
+  analytics:
+    provider: google
+    property: G-XXXXXXXXXX
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - footnotes
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.critic
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/extra.js

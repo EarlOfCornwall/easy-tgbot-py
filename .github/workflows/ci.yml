@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install uv
+      uses: astral-sh/setup-uv@v2
+      with:
+        version: "latest"
+    
+    - name: Install dependencies
+      run: |
+        uv sync --all-extras
+    
+    - name: Lint with ruff
+      run: |
+        uv run ruff check src/easy_tgbot tests
+    
+    - name: Format check with ruff
+      run: |
+        uv run ruff format --check src/easy_tgbot tests
+    
+    - name: Type check with ty
+      run: |
+        uv run ty check src/easy_tgbot
+    
+    - name: Test with pytest
+      run: |
+        uv run pytest --cov=src/easy_tgbot --cov-report=xml --cov-report=term-missing
+    
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+        fail_ci_if_error: true
+
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+    
+    - name: Install uv
+      uses: astral-sh/setup-uv@v2
+      with:
+        version: "latest"
+    
+    - name: Install build dependencies
+      run: |
+        uv sync --all-extras --dev
+    
+    - name: Build package
+      run: |
+        uv run python -m build
+    
+    - name: Check package
+      run: |
+        uv run twine check dist/*
+    
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: dist
+        path: dist/
+
+  template-validation:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+    
+    - name: Install uv
+      uses: astral-sh/setup-uv@v2
+      with:
+        version: "latest"
+    
+    - name: Install dependencies
+      run: |
+        uv sync --all-extras
+    
+    - name: Test template generation
+      run: |
+        # Test hello template
+        uv run easy-tgbot new /tmp/test-hello -t hello --dry-run --language en
+        uv run easy-tgbot new /tmp/test-hello-ru -t hello --dry-run --language ru
+        
+        # Test assistant template
+        uv run easy-tgbot new /tmp/test-assistant -t assistant --dry-run --language en
+        uv run easy-tgbot new /tmp/test-assistant-ru -t assistant --dry-run --language ru
+        
+        # Test production template
+        uv run easy-tgbot new /tmp/test-production -t production --dry-run --language en
+        uv run easy-tgbot new /tmp/test-production-ru -t production --dry-run --language ru
+        
+        # Test miniapp template
+        uv run easy-tgbot new /tmp/test-miniapp -t miniapp --dry-run --language en
+        uv run easy-tgbot new /tmp/test-miniapp-ru -t miniapp --dry-run --language ru
+    
+    - name: Validate generated projects
+      run: |
+        # Check that all templates generate the expected files
+        for template in hello assistant production miniapp; do
+          for lang in en ru; do
+            echo "Validating $template template ($lang)..."
+            
+            # Check that we can generate the project
+            uv run easy-tgbot new /tmp/validate-$template-$lang -t $template --language $lang --dry-run
+            
+            # Check template metadata
+            uv run easy-tgbot templates show $template --json | jq .
+          done
+        done
