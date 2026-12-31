@@ -1,0 +1,108 @@
+"""FastAPI health endpoint for monitoring."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
+
+from {{ package_name }}.config import Settings
+
+logger = logging.getLogger(__name__)
+
+
+def create_app(settings: Settings) -> FastAPI:
+    """Create and configure the FastAPI application."""
+    app = FastAPI(
+        title="{{ package_name }} API",
+        description="Health check and monitoring API",
+        version="0.1.0",
+    )
+
+    @app.get("/")
+    async def root() -> dict[str, str]:
+        """Root endpoint."""
+        return {"message": "{{ package_name }} API", "status": "running"}
+
+    @app.get("/health")
+    async def health() -> dict[str, Any]:
+        """Health check endpoint."""
+        try:
+            # Check if required services are available
+            services = {
+                "bot_configured": bool(settings.bot_token.get_secret_value()),
+                "database_configured": bool(settings.database_url),
+                "redis_configured": bool(settings.redis_url),
+                "scheduler_enabled": settings.enable_scheduler,
+                "worker_enabled": settings.enable_worker,
+                "api_enabled": settings.enable_api,
+            }
+
+            # Determine overall health
+            all_healthy = all(
+                services["bot_configured"],
+                services["database_configured"],
+                services["redis_configured"],
+            )
+
+            return {
+                "status": "healthy" if all_healthy else "degraded",
+                "services": services,
+                "timestamp": str(__import__("datetime").datetime.now()),
+            }
+
+        except Exception as e:
+            logger.error(f"Health check failed: {e}")
+            raise HTTPException(status_code=500, detail=str(e))
+
+    @app.get("/metrics")
+    async def metrics() -> dict[str, Any]:
+        """Metrics endpoint for monitoring."""
+        try:
+            # This would normally collect actual metrics
+            # For now, return basic info
+            return {
+                "bot_name": settings.bot_name,
+                "version": "0.1.0",
+                "features": {
+                    "scheduler": settings.enable_scheduler,
+                    "worker": settings.enable_worker,
+                    "api": settings.enable_api,
+                },
+                "timestamp": str(__import__("datetime").datetime.now()),
+            }
+
+        except Exception as e:
+            logger.error(f"Metrics collection failed: {e}")
+            raise HTTPException(status_code=500, detail=str(e))
+
+    return app
+
+
+def run_api(settings: Settings) -> None:
+    """Run the FastAPI application."""
+    import uvicorn
+
+    app = create_app(settings)
+    
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=8000,
+        log_level=settings.log_level.lower(),
+        reload=False,  # Disable reload in production
+    )
+
+
+if __name__ == "__main__":
+    # Run API from command line
+    import sys
+    
+    if len(sys.argv) > 1:
+        # Load settings from environment
+        settings = Settings()
+        run_api(settings)
+    else:
+        print("Usage: python api.py")

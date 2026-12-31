@@ -1,0 +1,13 @@
+schema_version = 1
+id = "hello"
+name = "Hello"
+order = 1
+difficulty = "starter"
+runtime = "local"
+tags = ["aiogram 3", "inline keyboard", "i18n RU/EN"]
+
+tagline = { en = "A tiny, polite bot with /start, /help and an inline button.", ru = "Маленький вежливый бот: /start, /help и inline-кнопка." }
+
+description = { en = "The fastest way to see a working bot. One router, one inline keyboard, English and Russian messages out of the box, and nothing you have to delete before making it yours.", ru = "Самый быстрый способ получить работающего бота. Один роутер, одна inline-кнопка, сообщения на русском и английском и ничего лишнего, что пришлось бы удалять." }
+
+highlights = { en = ["aiogram 3 with long polling and graceful shutdown", "Localized RU/EN messages selected from the Telegram profile", "/start, /help, an inline About button and a friendly fallback", "Tests, Ruff, ty, locked uv dependencies and a ready GitHub Actions workflow"], ru = ["aiogram 3: long polling и аккуратное завершение работы", "Сообщения RU/EN выбираются по языку профиля Telegram", "/start, /help, inline-кнопка «О боте» и понятный ответ на прочие сообщения", "Тесты, Ruff, ty, зафиксированные зависимости uv и готовый GitHub Actions"] }

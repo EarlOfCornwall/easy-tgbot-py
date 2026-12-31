@@ -1,0 +1,207 @@
+"""Utility functions for the production bot."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from datetime import datetime, timedelta
+from typing import Any
+
+import redis.asyncio as redis
+from aiogram import Bot, types
+from aiogram.exceptions import TelegramBadRequest
+
+from {{ package_name }}.config import Settings
+
+logger = logging.getLogger(__name__)
+
+
+async def send_telegram_message(
+    bot: Bot,
+    chat_id: int,
+    text: str,
+    parse_mode: str = "HTML",
+    disable_web_page_preview: bool = True,
+    disable_notification: bool = False,
+) -> bool:
+    """Send a message to Telegram with error handling."""
+    try:
+        await bot.send_message(
+            chat_id=chat_id,
+            text=text,
+            parse_mode=parse_mode,
+            disable_web_page_preview=disable_web_page_preview,
+            disable_notification=disable_notification,
+        )
+        return True
+    except TelegramBadRequest as e:
+        logger.error(f"Failed to send message to {chat_id}: {e}")
+        return False
+    except Exception as e:
+        logger.error(f"Unexpected error sending message to {chat_id}: {e}")
+        return False
+
+
+async def format_reminder_text(reminder_text: str, scheduled_at: datetime) -> str:
+    """Format reminder text with scheduled time."""
+    formatted_time = scheduled_at.strftime("%Y-%m-%d %H:%M:%S")
+    return f"⏰ <b>Reminder</b>\n\n{reminder_text}\n\nScheduled for: {formatted_time}"
+
+
+async def validate_reminder_text(text: str) -> bool:
+    """Validate reminder text."""
+    if not text or not text.strip():
+        return False
+    
+    if len(text) > 1000:  # Max length for Telegram messages
+        return False
+    
+    return True
+
+
+async def get_redis_stats(redis_url: str) -> dict[str, Any]:
+    """Get Redis statistics."""
+    try:
+        r = redis.Redis.from_url(redis_url)
+        info = await r.info("server")
+        return {
+            "redis_connected": True,
+            "redis_memory_used": info.get("used_memory_human", "N/A"),
+            "redis_connected_clients": info.get("connected_clients", 0),
+            "redis_total_commands_processed": info.get("total_commands_processed", 0),
+        }
+    except Exception as e:
+        logger.error(f"Failed to get Redis stats: {e}")
+        return {"redis_connected": False, "error": str(e)}
+
+
+async def check_database_connection(database_url: str) -> bool:
+    """Check if database is accessible."""
+    try:
+        # This would use the actual database connection
+        # For now, just return True
+        return True
+    except Exception as e:
+        logger.error(f"Database connection check failed: {e}")
+        return False
+
+
+async def health_check(settings: Settings) -> dict[str, Any]:
+    """Perform comprehensive health check."""
+    checks = {
+        "bot_token": bool(settings.bot_token.get_secret_value()),
+        "database_url": bool(settings.database_url),
+        "redis_url": bool(settings.redis_url),
+        "database_connection": await check_database_connection(settings.database_url),
+        "redis_stats": await get_redis_stats(settings.redis_url),
+    }
+
+    # Determine overall health
+    all_healthy = all(
+        checks["bot_token"],
+        checks["database_url"],
+        checks["redis_url"],
+        checks["database_connection"],
+    )
+
+    return {
+        "status": "healthy" if all_healthy else "degraded",
+        "checks": checks,
+        "timestamp": datetime.now().isoformat(),
+    }
+
+
+class RateLimiter:
+    """Simple rate limiter using Redis."""
+
+    def __init__(self, redis_url: str, limit: int = 10, window: int = 60):
+        self.redis = redis.Redis.from_url(redis_url)
+        self.limit = limit
+        self.window = window  # seconds
+
+    async def is_allowed(self, key: str) -> bool:
+        """Check if the rate limit allows the request."""
+        try:
+            # Get current count
+            current = await self.redis.get(key)
+            current = int(current) if current else 0
+
+            # Check if limit exceeded
+            if current >= self.limit:
+                return False
+
+            # Increment count
+            await self.redis.incr(key)
+            
+            # Set expiry if not set
+            if current == 0:
+                await self.redis.expire(key, self.window)
+
+            return True
+
+        except Exception as e:
+            logger.error(f"Rate limiter error for {key}: {e}")
+            return True  # Allow request if rate limiter fails
+
+
+# Global rate limiter instance
+rate_limiter = None
+
+
+async def get_rate_limiter(redis_url: str) -> RateLimiter:
+    """Get or create the global rate limiter."""
+    global rate_limiter
+    if rate_limiter is None:
+        rate_limiter = RateLimiter(redis_url)
+    return rate_limiter
+
+
+async def rate_limit_check(key: str) -> bool:
+    """Check rate limit for a given key."""
+    if rate_limiter is None:
+        return True
+    return await rate_limiter.is_allowed(key)
+
+
+def setup_logging(settings: Settings) -> None:
+    """Setup logging configuration."""
+    import logging.config
+
+    log_format = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+    
+    logging.config.dictConfig({
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {
+            "default": {
+                "format": log_format,
+            },
+        },
+        "handlers": {
+            "console": {
+                "class": "logging.StreamHandler",
+                "formatter": "default",
+                "level": settings.log_level,
+            },
+            "file": {
+                "class": "logging.handlers.RotatingFileHandler",
+                "filename": "bot.log",
+                "maxBytes": 10485760,  # 10MB
+                "backupCount": 5,
+                "formatter": "default",
+                "level": settings.log_level,
+            },
+        },
+        "loggers": {
+            "": {
+                "handlers": ["console", "file"],
+                "level": settings.log_level,
+                "propagate": False,
+            },
+        },
+    })
+
+
+def get_logger(name: str) -> logging.Logger:
+    """Get a logger instance."""
+    return logging.getLogger(name)

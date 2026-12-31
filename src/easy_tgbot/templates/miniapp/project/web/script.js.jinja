@@ -1,0 +1,348 @@
+// Mini App JavaScript for {{ package_name }}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Telegram Web App
+    const telegram = window.Telegram.WebApp;
+    telegram.enableClosingConfirmation();
+    
+    // Set up event listeners
+    setupEventListeners();
+    
+    // Load notes
+    loadNotes();
+    
+    // Set up Telegram theme
+    setupTelegramTheme();
+});
+
+// Set up event listeners
+function setupEventListeners() {
+    // Add note button
+    const addNoteBtn = document.getElementById('add-note-btn');
+    if (addNoteBtn) {
+        addNoteBtn.addEventListener('click', showAddNoteModal);
+    }
+    
+    // Modal close buttons
+    const closeBtn = document.querySelector('.close-btn');
+    const cancelBtn = document.getElementById('cancel-btn');
+    
+    if (closeBtn) {
+        closeBtn.addEventListener('click', hideModal);
+    }
+    
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', hideModal);
+    }
+    
+    // Note form submission
+    const noteForm = document.getElementById('note-form');
+    if (noteForm) {
+        noteForm.addEventListener('submit', handleNoteSubmit);
+    }
+    
+    // Modal backdrop click
+    const modal = document.getElementById('note-modal');
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                hideModal();
+            }
+        });
+    }
+}
+
+// Load notes from the server
+async function loadNotes() {
+    const notesContainer = document.getElementById('notes-container');
+    
+    if (!notesContainer) return;
+    
+    // Show loading state
+    notesContainer.innerHTML = '<div class="loading"></div>';
+    
+    try {
+        const response = await fetch('/api/notes');
+        
+        if (!response.ok) {
+            throw new Error('Failed to load notes');
+        }
+        
+        const data = await response.json();
+        displayNotes(data.notes);
+        
+    } catch (error) {
+        console.error('Error loading notes:', error);
+        notesContainer.innerHTML = `
+            <div class="error">
+                Failed to load notes. Please try again later.
+            </div>
+        `;
+    }
+}
+
+// Display notes in the grid
+function displayNotes(notes) {
+    const notesContainer = document.getElementById('notes-container');
+    
+    if (!notesContainer) return;
+    
+    if (notes.length === 0) {
+        notesContainer.innerHTML = `
+            <div class="empty-state">
+                <p>No notes yet. Click "Add Note" to create your first note!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    notesContainer.innerHTML = notes.map(note => `
+        <div class="note-card" data-note-id="${note.id}">
+            <h3>${escapeHtml(note.title)}</h3>
+            <p>${escapeHtml(note.content)}</p>
+            <div class="note-meta">
+                Created: ${formatDate(note.created_at)}
+            </div>
+            <div class="note-actions">
+                <button class="btn btn-primary" onclick="editNote(${note.id})">Edit</button>
+                <button class="btn btn-danger" onclick="deleteNote(${note.id})">Delete</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Show add note modal
+function showAddNoteModal() {
+    const modal = document.getElementById('note-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const noteForm = document.getElementById('note-form');
+    
+    if (modal && modalTitle && noteForm) {
+        modalTitle.textContent = 'Add Note';
+        noteForm.reset();
+        showModal();
+    }
+}
+
+// Edit note
+async function editNote(noteId) {
+    try {
+        // In a real app, you would fetch the note details here
+        // For now, just show the modal with empty fields
+        const modal = document.getElementById('note-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const noteForm = document.getElementById('note-form');
+        
+        if (modal && modalTitle && noteForm) {
+            modalTitle.textContent = 'Edit Note';
+            noteForm.reset();
+            
+            // Store the note ID for the form submission
+            noteForm.dataset.noteId = noteId;
+            
+            // In a real app, you would populate the form with note data
+            // For now, just show the modal
+            showModal();
+        }
+        
+    } catch (error) {
+        console.error('Error editing note:', error);
+        showError('Failed to load note for editing');
+    }
+}
+
+// Delete note
+async function deleteNote(noteId) {
+    if (!confirm('Are you sure you want to delete this note?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/notes/${noteId}`, {
+            method: 'DELETE'
+        });
+        
+        if (!response.ok) {
+            throw new Error('Failed to delete note');
+        }
+        
+        // Remove the note from the UI
+        const noteCard = document.querySelector(`[data-note-id="${noteId}"]`);
+        if (noteCard) {
+            noteCard.remove();
+        }
+        
+        // Check if we need to show empty state
+        const remainingNotes = document.querySelectorAll('.note-card');
+        if (remainingNotes.length === 0) {
+            document.getElementById('notes-container').innerHTML = `
+                <div class="empty-state">
+                    <p>No notes yet. Click "Add Note" to create your first note!</p>
+                </div>
+            `;
+        }
+        
+        showSuccess('Note deleted successfully');
+        
+    } catch (error) {
+        console.error('Error deleting note:', error);
+        showError('Failed to delete note');
+    }
+}
+
+// Handle note form submission
+async function handleNoteSubmit(e) {
+    e.preventDefault();
+    
+    const form = e.target;
+    const noteId = form.dataset.noteId;
+    const title = document.getElementById('note-title').value.trim();
+    const content = document.getElementById('note-content').value.trim();
+    
+    if (!title || !content) {
+        showError('Please fill in all fields');
+        return;
+    }
+    
+    try {
+        const url = noteId ? `/api/notes/${noteId}` : '/api/notes';
+        const method = noteId ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ title, content })
+        });
+        
+        if (!response.ok) {
+            throw new Error('Failed to save note');
+        }
+        
+        // Hide modal
+        hideModal();
+        
+        // Reload notes
+        loadNotes();
+        
+        // Show success message
+        const action = noteId ? 'updated' : 'created';
+        showSuccess(`Note ${action} successfully`);
+        
+    } catch (error) {
+        console.error('Error saving note:', error);
+        showError('Failed to save note');
+    }
+}
+
+// Show modal
+function showModal() {
+    const modal = document.getElementById('note-modal');
+    if (modal) {
+        modal.classList.add('active');
+        // Focus on the title input
+        const titleInput = document.getElementById('note-title');
+        if (titleInput) {
+            titleInput.focus();
+        }
+    }
+}
+
+// Hide modal
+function hideModal() {
+    const modal = document.getElementById('note-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        // Clear form data
+        const form = document.getElementById('note-form');
+        if (form) {
+            form.reset();
+            delete form.dataset.noteId;
+        }
+    }
+}
+
+// Show success message
+function showSuccess(message) {
+    showMessage(message, 'success');
+}
+
+// Show error message
+function showError(message) {
+    showMessage(message, 'error');
+}
+
+// Show message
+function showMessage(message, type) {
+    // Remove existing messages
+    const existingMessages = document.querySelectorAll('.message');
+    existingMessages.forEach(msg => msg.remove());
+    
+    // Create new message
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${type}`;
+    messageDiv.textContent = message;
+    
+    // Insert at the top of the container
+    const container = document.querySelector('.container');
+    if (container) {
+        container.insertBefore(messageDiv, container.firstChild);
+    }
+    
+    // Auto-remove after 3 seconds
+    setTimeout(() => {
+        messageDiv.remove();
+    }, 3000);
+}
+
+// Setup Telegram theme
+function setupTelegramTheme() {
+    const telegram = window.Telegram.WebApp;
+    const themeParams = telegram.themeParams;
+    
+    if (themeParams) {
+        // Apply theme colors
+        document.documentElement.style.setProperty('--primary-color', themeParams.link_color || '#4285f4');
+        
+        // Set background color
+        if (themeParams.bg_color) {
+            document.body.style.backgroundColor = themeParams.bg_color;
+        }
+        
+        // Set text color
+        if (themeParams.text_color) {
+            document.body.style.color = themeParams.text_color;
+        }
+    }
+}
+
+// Utility functions
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+// Handle back button in Telegram Mini App
+window.addEventListener('load', function() {
+    const telegram = window.Telegram.WebApp;
+    
+    if (telegram) {
+        // Set up back button if available
+        if (telegram.BackButton) {
+            telegram.BackButton.show();
+            telegram.BackButton.onClick(function() {
+                // Handle back button click
+                if (confirm('Are you sure you want to exit?')) {
+                    telegram.close();
+                }
+            });
+        }
+    }
+});

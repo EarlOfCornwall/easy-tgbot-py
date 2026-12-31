@@ -1,0 +1,194 @@
+"""Behavioural tests for commands, FSM flow and inline keyboard."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from aiogram import Bot, Dispatcher
+from aiogram.methods import SendMessage
+from aiogram.types import Update
+
+from tests.conftest import FakeSession
+from tests.factories import last_text, sent_messages
+
+
+async def test_start_resets_state_and_sends_greeting(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    await dispatcher.feed_update(bot, make_message_update("/start", "en"))
+
+    assert "Hello! I'm your personal assistant" in last_text(session)
+
+
+async def test_help_shows_commands(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    # Get i18n middleware from dispatcher
+    i18n = dispatcher["i18n_middleware"]
+    await dispatcher.feed_update(bot, make_message_update("/help", "en"))
+
+    assert "Commands:" in last_text(session)
+    assert "/start" in last_text(session)
+    assert "/help" in last_text(session)
+
+
+async def test_reset_clears_state(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    # Simulate being in the middle of the conversation
+    from {{ package_name }}.states import AssistantStates
+
+    # Set state manually
+    await dispatcher.fsm.storage.set_state("{{ package_name }}:ASK_AGE")
+    # Get i18n middleware from dispatcher
+    i18n = dispatcher["i18n_middleware"]
+    await dispatcher.feed_update(bot, make_message_update("/reset", "en"))
+
+    assert "reset" in last_text(session).lower()
+
+
+async def test_ask_name_sets_state_and_sends_question(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    from {{ package_name }}.states import AssistantStates
+
+    # Get i18n middleware from dispatcher
+    i18n = dispatcher["i18n_middleware"]
+    await dispatcher.feed_update(bot, make_message_update("Ask for name", "en"))
+
+    assert "What's your name?" in last_text(session)
+    current_state = await dispatcher.fsm.storage.get_state()
+    assert current_state == "{{ package_name }}:ASK_NAME"
+
+
+async def test_process_name_moves_to_age_step(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    from {{ package_name }}.states import AssistantStates
+
+    # Get i18n middleware from dispatcher
+    i18n = dispatcher["i18n_middleware"]
+    # First ask for name
+    await dispatcher.feed_update(bot, make_message_update("Ask for name", "en"))
+    # Then provide name
+    await dispatcher.feed_update(bot, make_message_update("Ada", "en"))
+
+    assert "How old are you?" in last_text(session)
+    current_state = await dispatcher.fsm.storage.get_state()
+    assert current_state == "{{ package_name }}:ASK_AGE"
+
+
+async def test_process_invalid_age_shows_error(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    from {{ package_name }}.states import AssistantStates
+
+    # Get i18n middleware from dispatcher
+    i18n = dispatcher["i18n_middleware"]
+    # Ask for name
+    await dispatcher.feed_update(bot, make_message_update("Ask for name", "en"))
+    # Provide name
+    await dispatcher.feed_update(bot, make_message_update("Ada", "en"))
+    # Ask for age
+    await dispatcher.feed_update(bot, make_message_update("Ask for age", "en"))
+    # Provide invalid age
+    await dispatcher.feed_update(bot, make_message_update("abc", "en"))
+
+    assert "valid age" in last_text(session).lower()
+
+
+async def test_process_valid_age_moves_to_interests(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    from {{ package_name }}.states import AssistantStates
+
+    # Get i18n middleware from dispatcher
+    i18n = dispatcher["i18n_middleware"]
+    # Ask for name
+    await dispatcher.feed_update(bot, make_message_update("Ask for name", "en"))
+    # Provide name
+    await dispatcher.feed_update(bot, make_message_update("Ada", "en"))
+    # Ask for age
+    await dispatcher.feed_update(bot, make_message_update("Ask for age", "en"))
+    # Provide valid age
+    await dispatcher.feed_update(bot, make_message_update("25", "en"))
+
+    assert "What are you interested in" in last_text(session)
+    current_state = await dispatcher.fsm.storage.get_state()
+    assert current_state == "{{ package_name }}:ASK_INTERESTS"
+
+
+async def test_process_interests_shows_confirmation(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    from {{ package_name }}.states import AssistantStates
+
+    # Get i18n middleware from dispatcher
+    i18n = dispatcher["i18n_middleware"]
+    # Ask for name
+    await dispatcher.feed_update(bot, make_message_update("Ask for name", "en"))
+    # Provide name
+    await dispatcher.feed_update(bot, make_message_update("Ada", "en"))
+    # Ask for age
+    await dispatcher.feed_update(bot, make_message_update("Ask for age", "en"))
+    # Provide valid age
+    await dispatcher.feed_update(bot, make_message_update("25", "en"))
+    # Ask for interests
+    await dispatcher.feed_update(bot, make_message_update("Ask for interests", "en"))
+    # Provide interests
+    await dispatcher.feed_update(bot, make_message_update("programming", "en"))
+
+    assert "Here's what I have" in last_text(session)
+    assert "Ada" in last_text(session)
+    assert "25" in last_text(session)
+    assert "programming" in last_text(session)
+
+
+async def test_confirm_clears_state(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    from {{ package_name }}.states import AssistantStates
+
+    # Get i18n middleware from dispatcher
+    i18n = dispatcher["i18n_middleware"]
+    # Simulate being in the middle of the conversation
+    await dispatcher.feed_update(bot, make_message_update("Ask for name", "en"))
+    await dispatcher.feed_update(bot, make_message_update("Ada", "en"))
+    await dispatcher.feed_update(bot, make_message_update("Ask for age", "en"))
+    await dispatcher.feed_update(bot, make_message_update("25", "en"))
+    await dispatcher.feed_update(bot, make_message_update("Ask for interests", "en"))
+    await dispatcher.feed_update(bot, make_message_update("programming", "en"))
+    # Confirm
+    await dispatcher.feed_update(bot, make_message_update("Confirm", "en"))
+
+    assert "Your profile has been saved" in last_text(session)
+    # State should be cleared
+    current_state = await dispatcher.fsm.storage.get_state()
+    assert current_state is None

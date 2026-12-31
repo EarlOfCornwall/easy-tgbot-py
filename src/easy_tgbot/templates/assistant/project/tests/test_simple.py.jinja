@@ -1,0 +1,50 @@
+"""Simple tests that don't depend on i18n middleware."""
+
+from __future__ import annotations
+
+from tests.conftest import FakeSession
+from tests.factories import last_text
+
+
+async def test_handlers_exist() -> None:
+    """Test that handlers are importable."""
+    from {{ package_name }}.handlers import cmd_start, cmd_help, cmd_reset
+    assert callable(cmd_start)
+    assert callable(cmd_help)
+    assert callable(cmd_reset)
+
+
+async def test_states_exist() -> None:
+    """Test that states are defined correctly."""
+    from {{ package_name }}.states import AssistantStates
+    assert "greet" in AssistantStates.greet.state
+    assert "ask_name" in AssistantStates.ask_name.state
+    assert "ask_age" in AssistantStates.ask_age.state
+    assert "ask_interests" in AssistantStates.ask_interests.state
+    assert "confirm" in AssistantStates.confirm.state
+    assert "done" in AssistantStates.done.state
+
+
+async def test_config_validation() -> None:
+    """Test that config validation works."""
+    from {{ package_name }}.config import Settings
+    import os
+    
+    # Test with valid token
+    settings = Settings(_env_file=None, bot_token="42:TEST_TOKEN", default_locale="en")
+    assert settings.bot_token.get_secret_value() == "42:TEST_TOKEN"
+    assert settings.default_locale == "en"
+    
+    # Test with invalid token
+    try:
+        Settings(_env_file=None, bot_token="replace-me", default_locale="en")
+        assert False, "Should have raised ValueError"
+    except ValueError as e:
+        assert "Set BOT_TOKEN" in str(e)
+    
+    # Test with invalid log level
+    try:
+        Settings(_env_file=None, bot_token="42:TEST_TOKEN", default_locale="en", log_level="INVALID")
+        assert False, "Should have raised ValueError"
+    except ValueError as e:
+        assert "LOG_LEVEL must be" in str(e)

@@ -1,0 +1,129 @@
+"""Utility functions for the Mini App bot."""
+
+from __future__ import annotations
+
+import logging
+from datetime import datetime
+from typing import Any
+
+from aiogram import Bot, types
+from aiogram.exceptions import TelegramBadRequest
+
+from {{ package_name }}.config import Settings
+
+logger = logging.getLogger(__name__)
+
+
+async def send_telegram_message(
+    bot: Bot,
+    chat_id: int,
+    text: str,
+    parse_mode: str = "HTML",
+    disable_web_page_preview: bool = True,
+    disable_notification: bool = False,
+) -> bool:
+    """Send a message to Telegram with error handling."""
+    try:
+        await bot.send_message(
+            chat_id=chat_id,
+            text=text,
+            parse_mode=parse_mode,
+            disable_web_page_preview=disable_web_page_preview,
+            disable_notification=disable_notification,
+        )
+        return True
+    except TelegramBadRequest as e:
+        logger.error(f"Failed to send message to {chat_id}: {e}")
+        return False
+    except Exception as e:
+        logger.error(f"Unexpected error sending message to {chat_id}: {e}")
+        return False
+
+
+async def format_note_text(note: dict[str, Any]) -> str:
+    """Format note text for display."""
+    created_time = note.get("created_at", "").strftime("%Y-%m-%d %H:%M:%S")
+    updated_time = note.get("updated_at", "").strftime("%Y-%m-%d %H:%M:%S")
+    
+    return f"""
+📝 {note.get("title", "Untitled Note")}
+
+{note.get("content", "")}
+
+---
+Created: {created_time}
+Updated: {updated_time}
+    """.strip()
+
+
+async def validate_note_data(title: str, content: str) -> tuple[bool, str]:
+    """Validate note data."""
+    if not title or not title.strip():
+        return False, "Title cannot be empty"
+    
+    if len(title) > 200:
+        return False, "Title is too long (max 200 characters)"
+    
+    if len(content) > 10000:
+        return False, "Content is too long (max 10000 characters)"
+    
+    return True, "Valid"
+
+
+def setup_logging(settings: Settings) -> None:
+    """Setup logging configuration."""
+    import logging.config
+
+    log_format = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+    
+    logging.config.dictConfig({
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {
+            "default": {
+                "format": log_format,
+            },
+        },
+        "handlers": {
+            "console": {
+                "class": "logging.StreamHandler",
+                "formatter": "default",
+                "level": settings.log_level,
+            },
+            "file": {
+                "class": "logging.handlers.RotatingFileHandler",
+                "filename": "bot.log",
+                "maxBytes": 10485760,  # 10MB
+                "backupCount": 5,
+                "formatter": "default",
+                "level": settings.log_level,
+            },
+        },
+        "loggers": {
+            "": {
+                "handlers": ["console", "file"],
+                "level": settings.log_level,
+                "propagate": False,
+            },
+        },
+    })
+
+
+def get_logger(name: str) -> logging.Logger:
+    """Get a logger instance."""
+    return logging.getLogger(name)
+
+
+def generate_mini_app_url(bot_username: str, start_param: str = "") -> str:
+    """Generate Mini App URL."""
+    url = f"https://t.me/{bot_username}?startapp=start"
+    if start_param:
+        url += f"_{start_param}"
+    return url
+
+
+def format_mini_app_text(title: str, content: str) -> str:
+    """Format text for Mini App display."""
+    # Mini Apps have limited formatting options
+    # Use simple text with newlines
+    return f"{title}\n\n{content}"

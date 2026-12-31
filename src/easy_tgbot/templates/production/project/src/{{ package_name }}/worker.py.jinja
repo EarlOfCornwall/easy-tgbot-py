@@ -1,0 +1,243 @@
+"""Background worker with arq for async tasks."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+from datetime import datetime, timedelta
+from typing import Any
+
+import redis.asyncio as redis
+from arq import RedisSettings, Worker, func, run_worker
+from arq.connections import Redis
+
+from {{ package_name }}.config import Settings
+from {{ package_name }}.database import get_db_session
+from {{ package_name }}.models import JobResult, Reminder, User
+
+
+logger = logging.getLogger(__name__)
+
+
+class WorkerSettings:
+    """Worker configuration."""
+
+    # Redis settings
+    redis_settings = RedisSettings()
+
+    # Job timeouts (in seconds)
+    reminder_timeout = 30
+    cleanup_timeout = 60
+
+    # Job intervals
+    cleanup_interval = 3600  # 1 hour
+
+    # Maximum job retries
+    max_retries = 3
+
+
+async def send_reminder(redis: Redis, reminder_id: int) -> None:
+    """Send a reminder notification to the user."""
+    try:
+        # Get reminder from database
+        async with get_db_session() as session:
+            result = await session.execute(
+                select(Reminder).where(Reminder.id == reminder_id)
+            )
+            reminder = result.scalar_one_or_none()
+            
+            if not reminder or reminder.is_completed:
+                return
+            
+            # Get user
+            result = await session.execute(
+                select(User).where(User.id == reminder.user_id)
+            )
+            user = result.scalar_one_or_none()
+            
+            if not user:
+                return
+            
+            # Send reminder (this would be implemented with aiogram in production)
+            # For now, just log it
+            logger.info(
+                f"Sending reminder to user {user.telegram_id}: {reminder.text}"
+            )
+            
+            # Mark reminder as completed
+            reminder.is_completed = True
+            await session.commit()
+            
+            # Store job result
+            job_result = JobResult(
+                job_id=f"reminder_{reminder_id}",
+                function="send_reminder",
+                args=json.dumps([reminder_id]),
+                kwargs=json.dumps({}),
+                result=json.dumps({"status": "sent"}),
+                finished_at=datetime.now(),
+            )
+            session.add(job_result)
+            await session.commit()
+            
+    except Exception as e:
+        logger.error(f"Failed to send reminder {reminder_id}: {e}")
+        raise
+
+
+async def check_reminders(redis: Redis) -> int:
+    """Check for due reminders and send them."""
+    try:
+        # Get due reminders
+        async with get_db_session() as session:
+            result = await session.execute(
+                select(Reminder)
+                .where(Reminder.scheduled_at <= datetime.now())
+                .where(Reminder.is_completed == False)
+            )
+            due_reminders = result.scalars().all()
+            
+            # Schedule reminder jobs
+            for reminder in due_reminders:
+                await redis.enqueue_job(
+                    "send_reminder",
+                    reminder.id,
+                    _job_id=f"reminder_{reminder.id}",
+                    _timeout=WorkerSettings.reminder_timeout,
+                    _retry=WorkerSettings.max_retries,
+                )
+            
+            return len(due_reminders)
+            
+    except Exception as e:
+        logger.error(f"Failed to check reminders: {e}")
+        return 0
+
+
+async def cleanup_old_jobs(redis: Redis) -> int:
+    """Clean up old job results."""
+    try:
+        # Delete job results older than 7 days
+        cutoff_date = datetime.now() - timedelta(days=7)
+        
+        async with get_db_session() as session:
+            result = await session.execute(
+                select(JobResult).where(JobResult.finished_at < cutoff_date)
+            )
+            old_jobs = result.scalars().all()
+            
+            for job in old_jobs:
+                await session.delete(job)
+            
+            await session.commit()
+            
+            return len(old_jobs)
+            
+    except Exception as e:
+        logger.error(f"Failed to cleanup old jobs: {e}")
+        return 0
+
+
+async def health_check(redis: Redis) -> dict[str, Any]:
+    """Perform a health check of the worker."""
+    try:
+        # Test Redis connection
+        await redis.ping()
+        
+        # Get worker stats
+        stats = await redis.info("server")
+        
+        return {
+            "status": "healthy",
+            "redis_connected": True,
+            "redis_memory_used": stats.get("used_memory_human", "N/A"),
+            "redis_connected_clients": stats.get("connected_clients", 0),
+        }
+        
+    except Exception as e:
+        return {
+            "status": "unhealthy",
+            "redis_connected": False,
+            "error": str(e),
+        }
+
+
+# Worker functions
+async def job_send_reminder(ctx: dict[str, Any], reminder_id: int) -> dict[str, Any]:
+    """Send a reminder notification."""
+    redis: Redis = ctx["redis"]
+    await send_reminder(redis, reminder_id)
+    return {"status": "completed"}
+
+
+async def job_check_reminders(ctx: dict[str, Any]) -> dict[str, Any]:
+    """Check for due reminders."""
+    redis: Redis = ctx["redis"]
+    count = await check_reminders(redis)
+    return {"status": "completed", "reminders_sent": count}
+
+
+async def job_cleanup_old_jobs(ctx: dict[str, Any]) -> dict[str, Any]:
+    """Clean up old job results."""
+    redis: Redis = ctx["redis"]
+    count = await cleanup_old_jobs(redis)
+    return {"status": "completed", "jobs_cleaned": count}
+
+
+async def job_health_check(ctx: dict[str, Any]) -> dict[str, Any]:
+    """Perform a health check."""
+    redis: Redis = ctx["redis"]
+    return await health_check(redis)
+
+
+# Worker class
+class WorkerContainer:
+    """Container for worker functions and settings."""
+
+    functions = [
+        func(job_send_reminder, name="send_reminder"),
+        func(job_check_reminders, name="check_reminders"),
+        func(job_cleanup_old_jobs, name="cleanup_old_jobs"),
+        func(job_health_check, name="health_check"),
+    ]
+
+
+async def start_worker(settings: Settings) -> None:
+    """Start the background worker."""
+    redis_settings = RedisSettings(
+        host=settings.redis_url.split("://")[1].split(":")[0],
+        port=int(settings.redis_url.split(":")[1].split("/")[0]),
+        password=settings.redis_url.split("@")[1].split(":")[0] if "@" in settings.redis_url else None,
+        db=int(settings.redis_url.split("/")[-1]) if "/" in settings.redis_url else 0,
+    )
+    
+    worker = Worker(
+        functions=WorkerContainer.functions,
+        settings=redis_settings,
+        keep_alive=30,
+    )
+    
+    await worker.run()
+
+
+async def run_worker_async(settings: Settings) -> None:
+    """Run the worker asynchronously."""
+    await start_worker(settings)
+
+
+def run_worker_sync(settings: Settings) -> None:
+    """Run the worker synchronously."""
+    asyncio.run(run_worker_async(settings))
+
+
+if __name__ == "__main__":
+    # Run worker from command line
+    import sys
+    
+    if len(sys.argv) > 1:
+        # Load settings from environment
+        settings = Settings()
+        run_worker_sync(settings)
+    else:
+        print("Usage: python worker.py")

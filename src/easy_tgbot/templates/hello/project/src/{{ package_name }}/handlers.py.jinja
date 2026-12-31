@@ -1,0 +1,53 @@
+"""Handlers for the Hello bot: /start, /help and an inline About button."""
+
+from __future__ import annotations
+
+import html
+
+from aiogram import F, Router
+from aiogram.filters import Command, CommandStart
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram_i18n import I18nContext
+
+
+def main_keyboard(i18n: I18nContext) -> InlineKeyboardMarkup:
+    """The button label is translated for every user automatically."""
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=i18n.get("about-button"), callback_data="about")]
+        ]
+    )
+
+
+async def cmd_start(message: Message, i18n: I18nContext) -> None:
+    # The default parse mode is HTML, so escape the user-supplied first name.
+    first_name = message.from_user.first_name if message.from_user else ""
+    await message.answer(
+        i18n.get("start", name=html.escape(first_name)),
+        reply_markup=main_keyboard(i18n),
+    )
+
+
+async def cmd_help(message: Message, i18n: I18nContext) -> None:
+    await message.answer(i18n.get("help"), reply_markup=main_keyboard(i18n))
+
+
+async def show_about(callback: CallbackQuery, i18n: I18nContext) -> None:
+    # Always answer a callback query, otherwise Telegram shows a spinner.
+    await callback.answer()
+    if isinstance(callback.message, Message):
+        await callback.message.answer(i18n.get("about"), reply_markup=main_keyboard(i18n))
+
+
+async def fallback(message: Message, i18n: I18nContext) -> None:
+    await message.answer(i18n.get("fallback"), reply_markup=main_keyboard(i18n))
+
+
+def create_router() -> Router:
+    """Build a fresh router so every dispatcher (and every test) is isolated."""
+    router = Router(name="hello")
+    router.message.register(cmd_start, CommandStart())
+    router.message.register(cmd_help, Command("help"))
+    router.callback_query.register(show_about, F.data == "about")
+    router.message.register(fallback)
+    return router

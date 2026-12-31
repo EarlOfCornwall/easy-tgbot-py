@@ -1,0 +1,17 @@
+"""Small helpers for inspecting recorded Bot API calls."""
+
+from __future__ import annotations
+
+from aiogram.methods import SendMessage
+
+from tests.conftest import FakeSession
+
+
+def sent_messages(session: FakeSession) -> list[SendMessage]:
+    return [request for request in session.requests if isinstance(request, SendMessage)]
+
+
+def last_text(session: FakeSession) -> str:
+    messages = sent_messages(session)
+    assert messages, "The handler did not send any message"
+    return messages[-1].text

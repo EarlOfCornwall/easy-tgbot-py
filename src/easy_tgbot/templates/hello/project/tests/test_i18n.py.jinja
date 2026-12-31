@@ -1,0 +1,22 @@
+"""Unit tests for locale resolution."""
+
+from __future__ import annotations
+
+import pytest
+
+from {{ package_name }}.i18n import resolve_locale
+
+
+@pytest.mark.parametrize(
+    ("language_code", "default", "expected"),
+    [
+        ("ru", "en", "ru"),
+        ("ru-RU", "en", "ru"),
+        ("en-US", "ru", "en"),
+        ("de", "ru", "ru"),
+        (None, "en", "en"),
+        ("", "en", "en"),
+    ],
+)
+def test_resolve_locale(language_code: str | None, default: str, expected: str) -> None:
+    assert resolve_locale(language_code, default) == expected

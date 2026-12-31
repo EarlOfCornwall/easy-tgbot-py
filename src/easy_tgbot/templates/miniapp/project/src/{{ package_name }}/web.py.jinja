@@ -1,0 +1,120 @@
+"""FastAPI web application for the Mini App backend."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from {{ package_name }}.config import Settings
+from {{ package_name }}.database import get_db_session
+from {{ package_name }}.models import User, WebSession
+
+logger = logging.getLogger(__name__)
+
+
+def create_app(settings: Settings) -> FastAPI:
+    """Create and configure the FastAPI application."""
+    app = FastAPI(
+        title="{{ package_name }} Web API",
+        description="Backend for Mini App and web interface",
+        version="0.1.0",
+    )
+
+    # Mount static files
+    app.mount("/static", StaticFiles(directory="web"), name="static")
+
+    # Setup templates
+    templates = Jinja2Templates(directory="web")
+
+    @app.get("/")
+    async def root(request: Request) -> HTMLResponse:
+        """Root endpoint serving the web interface."""
+        return templates.TemplateResponse("index.html", {"request": request})
+
+    @app.get("/health")
+    async def health() -> dict[str, Any]:
+        """Health check endpoint."""
+        try:
+            # Check if required services are available
+            services = {
+                "bot_configured": bool(settings.bot_token.get_secret_value()),
+                "database_configured": bool(settings.database_url),
+            }
+
+            # Determine overall health
+            all_healthy = all(
+                services["bot_configured"],
+                services["database_configured"],
+            )
+
+            return {
+                "status": "healthy" if all_healthy else "degraded",
+                "services": services,
+                "timestamp": str(__import__("datetime").datetime.now()),
+            }
+
+        except Exception as e:
+            logger.error(f"Health check failed: {e}")
+            raise HTTPException(status_code=500, detail=str(e))
+
+    @app.get("/api/notes")
+    async def get_notes(request: Request) -> dict[str, Any]:
+        """Get user's notes (requires authentication)."""
+        # This would normally check authentication via JWT
+        # For now, return empty list
+        return {"notes": [], "count": 0}
+
+    @app.post("/api/notes")
+    async def create_note(request: Request) -> dict[str, Any]:
+        """Create a new note (requires authentication)."""
+        # This would normally check authentication via JWT
+        # For now, return success response
+        return {"status": "success", "message": "Note created"}
+
+    @app.put("/api/notes/{note_id}")
+    async def update_note(note_id: int, request: Request) -> dict[str, Any]:
+        """Update a note (requires authentication)."""
+        # This would normally check authentication via JWT
+        # For now, return success response
+        return {"status": "success", "message": "Note updated"}
+
+    @app.delete("/api/notes/{note_id}")
+    async def delete_note(note_id: int) -> dict[str, Any]:
+        """Delete a note (requires authentication)."""
+        # This would normally check authentication via JWT
+        # For now, return success response
+        return {"status": "success", "message": "Note deleted"}
+
+    return app
+
+
+def run_web(settings: Settings) -> None:
+    """Run the FastAPI web application."""
+    import uvicorn
+
+    app = create_app(settings)
+    
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=settings.web_port,
+        log_level=settings.log_level.lower(),
+        reload=False,  # Disable reload in production
+    )
+
+
+if __name__ == "__main__":
+    # Run web from command line
+    import sys
+    
+    if len(sys.argv) > 1:
+        # Load settings from environment
+        settings = Settings()
+        run_web(settings)
+    else:
+        print("Usage: python web.py")

@@ -1,0 +1,1 @@
+"""Assistant template for FSM-based bot generation."""

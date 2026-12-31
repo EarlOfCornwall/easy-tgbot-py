@@ -1,0 +1,113 @@
+# {{ project_name }}
+
+{{ description }}
+
+{% if language == "ru" %}
+Минимальный Telegram-бот на [aiogram 3](https://docs.aiogram.dev/): команды `/start` и `/help`, inline-кнопка «О боте» и ответы на русском и английском.
+
+## Быстрый старт
+
+```bash
+uv sync --locked
+# Укажите BOT_TOKEN в .env
+uv run {{ package_name }}
+```
+
+Токен можно получить у [@BotFather](https://t.me/BotFather). Файл `.env` уже создан и добавлен в `.gitignore`.
+
+## Что внутри
+
+| Файл | Назначение |
+| --- | --- |
+| `src/{{ package_name }}/__main__.py` | Точка входа: настройка логов, polling, аккуратное завершение |
+| `src/{{ package_name }}/bot.py` | Фабрики `create_bot()` и `create_dispatcher()` |
+| `src/{{ package_name }}/handlers.py` | Обработчики команд, callback-кнопки и fallback |
+| `src/{{ package_name }}/config.py` | Настройки из переменных окружения и `.env` |
+| `src/{{ package_name }}/i18n.py` | Локализация RU/EN по языку профиля Telegram |
+| `src/{{ package_name }}/locales/` | Тексты сообщений в формате Fluent (`.ftl`) |
+| `tests/` | Тесты на поддельной сессии Telegram — без сети и токена |
+
+## Как это работает
+
+1. Пользователь отправляет `/start`.
+2. `TelegramLocaleManager` определяет язык из `language_code` профиля: `ru*` → русский, `en*` → английский, иначе — `DEFAULT_LOCALE` из `.env`.
+3. Обработчик получает готовый перевод через `i18n.get("start", name=...)`.
+4. Inline-кнопка отправляет `callback_data="about"`; обработчик отвечает на callback и присылает описание.
+
+Добавить сообщение: создайте ключ в обоих файлах `locales/*/messages.ftl` и вызовите `i18n.get("ключ")`. Подробнее о синтаксисе — в [документации Fluent](https://projectfluent.org/fluent/guide/).
+
+## Проверки
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check
+uv run pytest
+```
+
+Те же команды выполняются в GitHub Actions (`.github/workflows/ci.yml`).
+
+## Куда развивать
+
+- Добавить команды и роутеры: создайте новый `Router` и подключите его в `bot.py`.
+- Сохранять данные: перейдите на шаблон **production** с PostgreSQL, Redis и worker.
+- Добавить Mini App: посмотрите шаблон **miniapp**.
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE).
+{% else %}
+A minimal Telegram bot built with [aiogram 3](https://docs.aiogram.dev/): `/start`, `/help`, an inline About button and bilingual English/Russian replies.
+
+## Quick start
+
+```bash
+uv sync --locked
+# Set BOT_TOKEN in .env
+uv run {{ package_name }}
+```
+
+Get a token from [@BotFather](https://t.me/BotFather). `.env` is already created and ignored by Git.
+
+## What's inside
+
+| File | Purpose |
+| --- | --- |
+| `src/{{ package_name }}/__main__.py` | Entry point: logging, polling, graceful shutdown |
+| `src/{{ package_name }}/bot.py` | `create_bot()` and `create_dispatcher()` factories |
+| `src/{{ package_name }}/handlers.py` | Commands, the inline callback and the fallback handler |
+| `src/{{ package_name }}/config.py` | Settings loaded from environment variables and `.env` |
+| `src/{{ package_name }}/i18n.py` | RU/EN localization based on the Telegram profile |
+| `src/{{ package_name }}/locales/` | Message catalogs in Fluent (`.ftl`) format |
+| `tests/` | Tests against a fake Telegram session — no network or token needed |
+
+## How it works
+
+1. A user sends `/start`.
+2. `TelegramLocaleManager` reads `language_code` from the profile: `ru*` → Russian, `en*` → English, anything else → `DEFAULT_LOCALE` from `.env`.
+3. The handler receives a ready translation via `i18n.get("start", name=...)`.
+4. The inline button sends `callback_data="about"`; the handler answers the callback and sends the About text.
+
+To add a message, create the same key in both `locales/*/messages.ftl` files and call `i18n.get("key")`. See the [Fluent syntax guide](https://projectfluent.org/fluent/guide/).
+
+## Checks
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check
+uv run pytest
+```
+
+The same commands run in GitHub Actions (`.github/workflows/ci.yml`).
+
+## Next steps
+
+- Add commands and routers: create a new `Router` and include it in `bot.py`.
+- Persist data: move up to the **production** template with PostgreSQL, Redis and a worker.
+- Add a Telegram Mini App: try the **miniapp** template.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+{% endif %}

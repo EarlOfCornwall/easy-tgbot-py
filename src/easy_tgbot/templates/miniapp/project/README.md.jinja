@@ -1,0 +1,237 @@
+# {{ project_name }}
+
+{{ description }}
+
+{% if language == "ru" %}
+Продуктовый бот на [aiogram 3](https://docs.aiogram.dev/) с Mini App для заметок, FastAPI backend и валидацией initData Telegram. Идеально для создания интерактивных приложений внутри Telegram.
+
+## Быстрый старт
+
+```bash
+uv sync --locked
+# Укажите BOT_TOKEN, DATABASE_URL, WEB_SECRET_KEY в .env
+uv run {{ package_name }}
+```
+
+Токен можно получить у [@BotFather](https://t.me/BotFather). Файл `.env` уже создан и добавлен в `.gitignore`.
+
+## Что внутри
+
+| Файл | Назначение |
+| --- | --- |
+| `src/{{ package_name }}/__main__.py` | Точка входа: запуск бота или web сервера |
+| `src/{{ package_name }}/bot.py` | Фабрики `create_bot()` и `create_dispatcher()` |
+| `src/{{ package_name }}/handlers.py` | Обработчики сообщений и роутеры |
+| `src/{{ package_name }}/config.py` | Настройки из переменных окружения и `.env` |
+| `src/{{ package_name }}/i18n.py` | Локализация RU/EN по языку профиля Telegram |
+| `src/{{ package_name }}/models.py` | SQLAlchemy модели (User, Note, WebSession) |
+| `src/{{ package_name }}/database.py` | Управление сессиями БД |
+| `src/{{ package_name }}/web.py` | FastAPI web приложение |
+| `src/{{ package_name }}/auth.py` | Аутентификация и валидация initData |
+| `src/{{ package_name }}/utils.py` | Утилиты (Mini App URL generation) |
+| `src/{{ package_name }}/locales/` | Тексты сообщений в формате Fluent (`.ftl`) |
+| `web/` | Frontend файлы (HTML, CSS, JS) |
+| `tests/` | Тесты с mocked БД |
+| `migrations/` | Alembic миграции |
+| `docker-compose.yml` | Docker Compose для разработки |
+| `docker-compose.prod.yml` | Docker Compose для продакшена |
+
+## Как это работает
+
+1. **Бот** (`uv run {{ package_name }}`): Основной бот с long polling
+2. **Web** (`uv run {{ package_name }} web`): FastAPI сервер для Mini App
+3. **Mini App**: Интерактивное приложение внутри Telegram
+4. **База данных**: PostgreSQL для хранения заметок
+
+### Фичи
+
+- **Telegram Mini App** для управления заметками
+- **FastAPI backend** с web интерфейсом
+- **Безопасная валидация** initData Telegram
+- **PostgreSQL** с SQLAlchemy 2 и Alembic
+- **JWT аутентификация** для web интерфейса
+- **Responsive frontend** с vanilla JS
+- **Docker Compose** для разработки и продакшена
+- **Rate limiting** для защиты от спама
+- **Билингвальный** интерфейс (EN/RU)
+
+## Разработка
+
+```bash
+# Запуск бота
+uv run {{ package_name }}
+
+# Запуск web сервера
+uv run {{ package_name }} web
+
+# Запуск всех сервисов через Docker
+docker-compose up -d
+```
+
+## Mini App
+
+Mini App - это интерактивное приложение, которое открывается внутри Telegram. Оно позволяет:
+
+- Создавать новые заметки
+- Редактировать существующие заметки
+- Удалять заметки
+- Просматривать все заметки
+
+Для работы Mini App необходимо:
+
+1. Создать бота в [@BotFather](https://t.me/BotFather)
+2. Получить токен и настроить Mini App в настройках бота
+3. Указать URL вашего web сервера
+
+## Docker
+
+Для разработки:
+```bash
+docker-compose up -d
+```
+
+Для продакшена:
+```bash
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+## Проверки
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check
+uv run pytest
+```
+
+Те же команды выполняются в GitHub Actions (`.github/workflows/ci.yml`).
+
+## Куда развивать
+
+- Добавить поддержку изображений в заметках
+- Добавить категории и теги
+- Добавить поиск заметок
+- Добавить совместное редактирование
+- Добавить бэкап/восстановление
+- Добавить аналитику использования
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE).
+{% else %}
+A production bot built with [aiogram 3](https://docs.aiogram.dev/) featuring a notes Mini App, FastAPI backend, and Telegram initData validation. Perfect for creating interactive applications within Telegram.
+
+## Quick start
+
+```bash
+uv sync --locked
+# Set BOT_TOKEN, DATABASE_URL, WEB_SECRET_KEY in .env
+uv run {{ package_name }}
+```
+
+Get a token from [@BotFather](https://t.me/BotFather). `.env` is already created and ignored by Git.
+
+## What's inside
+
+| File | Purpose |
+| --- | --- |
+| `src/{{ package_name }}/__main__.py` | Entry point: run bot or web server |
+| `src/{{ package_name }}/bot.py` | `create_bot()` and `create_dispatcher()` factories |
+| `src/{{ package_name }}/handlers.py` | Message handlers and routers |
+| `src/{{ package_name }}/config.py` | Settings loaded from environment variables and `.env` |
+| `src/{{ package_name }}/i18n.py` | RU/EN localization based on the Telegram profile |
+| `src/{{ package_name }}/models.py` | SQLAlchemy models (User, Note, WebSession) |
+| `src/{{ package_name }}/database.py` | Database session management |
+| `src/{{ package_name }}/web.py` | FastAPI web application |
+| `src/{{ package_name }}/auth.py` | Authentication and initData validation |
+| `src/{{ package_name }}/utils.py` | Utilities (Mini App URL generation) |
+| `src/{{ package_name }}/locales/` | Message catalogs in Fluent (`.ftl`) format |
+| `web/` | Frontend files (HTML, CSS, JS) |
+| `tests/` | Tests with mocked DB |
+| `migrations/` | Alembic migrations |
+| `docker-compose.yml` | Docker Compose for development |
+| `docker-compose.prod.yml` | Docker Compose for production |
+
+## How it works
+
+1. **Bot** (`uv run {{ package_name }}`): Main bot with long polling
+2. **Web** (`uv run {{ package_name }} web`): FastAPI server for Mini App
+3. **Mini App**: Interactive application inside Telegram
+4. **Database**: PostgreSQL for storing notes
+
+### Features
+
+- **Telegram Mini App** for note management
+- **FastAPI backend** with web interface
+- **Secure initData validation**
+- **PostgreSQL** with SQLAlchemy 2 and Alembic
+- **JWT authentication** for web interface
+- **Responsive frontend** with vanilla JS
+- **Docker Compose** for development and production
+- **Rate limiting** for spam protection
+- **Bilingual** interface (EN/RU)
+
+## Development
+
+```bash
+# Run bot
+uv run {{ package_name }}
+
+# Run web server
+uv run {{ package_name }} web
+
+# Run all services via Docker
+docker-compose up -d
+```
+
+## Mini App
+
+Mini App is an interactive application that opens inside Telegram. It allows you to:
+
+- Create new notes
+- Edit existing notes
+- Delete notes
+- View all notes
+
+To use Mini App, you need to:
+
+1. Create a bot with [@BotFather](https://t.me/BotFather)
+2. Get a token and configure Mini App in bot settings
+3. Specify your web server URL
+
+## Docker
+
+For development:
+```bash
+docker-compose up -d
+```
+
+For production:
+```bash
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+## Checks
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check
+uv run pytest
+```
+
+The same commands run in GitHub Actions (`.github/workflows/ci.yml`).
+
+## Next steps
+
+- Add image support in notes
+- Add categories and tags
+- Add note search
+- Add collaborative editing
+- Add backup/restore
+- Add usage analytics
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+{% endif %}

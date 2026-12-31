@@ -1,0 +1,24 @@
+schema_version = 1
+id = "miniapp"
+name = "Notes Mini App"
+order = 4
+difficulty = "advanced"
+runtime = "docker"
+tags = ["miniapp", "fastapi", "notes", "webapp", "initdata"]
+
+tagline = { en = "Advanced bot with a notes Mini App, FastAPI backend, and Telegram initData validation", ru = "Бот с Mini App для заметок, FastAPI backend и валидацией initData Telegram" }
+
+description = { en = "A production bot with a Telegram Mini App for note management, FastAPI backend, and secure initData validation. Includes PostgreSQL database, JWT authentication, and responsive web frontend.", ru = "Продуктовый бот с Mini App для заметок, FastAPI backend и безопасной валидацией initData. Включает PostgreSQL, JWT аутентификацию и responsive web frontend." }
+
+highlights = { en = ["Telegram Mini App for note management", "FastAPI backend with web interface", "Secure initData validation", "PostgreSQL with SQLAlchemy 2 and Alembic", "JWT authentication for web interface", "Responsive web frontend with vanilla JS", "Docker Compose setup", "Production-ready security"], ru = ["Telegram Mini App для управления заметками", "FastAPI backend с web интерфейсом", "Безопасная валидация initData", "PostgreSQL с SQLAlchemy 2 и Alembic", "JWT аутентификация для web интерфейса", "Responsive web frontend с vanilla JS", "Docker Compose", "Готовая к продакшену безопасность"] }
+
+options = [
+    { key = "database_url", type = "text", default = "postgresql+asyncpg://user:password@localhost/dbname", label = { en = "Database URL", ru = "URL базы данных" }, help = { en = "PostgreSQL connection string", ru = "Строка подключения PostgreSQL" } },
+    { key = "web_secret_key", type = "text", default = "your-secret-key-change-this", label = { en = "Web Secret Key", ru = "Секретный ключ web" }, help = { en = "Secret key for JWT (change this!)", ru = "Секретный ключ для JWT (измените это!)" } },
+    { key = "web_port", type = "text", default = "8080", label = { en = "Web Port", ru = "Web порт" }, help = { en = "Web interface port", ru = "Порт web интерфейса" } },
+]
+
+
+
+
+

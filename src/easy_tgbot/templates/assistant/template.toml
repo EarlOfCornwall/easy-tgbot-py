@@ -1,0 +1,13 @@
+schema_version = 1
+id = "assistant"
+name = "Assistant"
+order = 2
+difficulty = "intermediate"
+runtime = "local"
+tags = ["aiogram 3", "FSM", "commands", "i18n RU/EN"]
+
+tagline = { en = "A friendly assistant bot with FSM, commands and inline keyboards.", ru = "Дружелюбный ассистент с FSM, командами и inline-клавиатурой." }
+
+description = { en = "A step-by-step assistant that uses Finite State Machine for guided conversations. Perfect for onboarding, quizzes or multi-step wizards.", ru = "Помощник, использующий конечные автоматы для пошаговых диалогов. Идеально для онбординга, квизов или многошаговых помощников." }
+
+highlights = { en = ["Finite State Machine (FSM) with aiogram 3", "Commands /start, /help, /reset and inline keyboard", "Persistent messages and state in the bot's database", "Tests, Ruff, ty, locked uv dependencies and CI"], ru = ["Конечные автоматы (FSM) на aiogram 3", "Команды /start, /help, /reset и inline-клавиатура", "Сохранение сообщений и состояния в базе данных бота", "Тесты, Ruff, ty, зафиксированные зависимости uv и CI"] }

@@ -1,0 +1,1 @@
+"""Templates for easy-tgbot project generation."""

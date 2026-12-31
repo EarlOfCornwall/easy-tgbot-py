@@ -1,0 +1,215 @@
+# {{ project_name }}
+
+{{ description }}
+
+{% if language == "ru" %}
+Продуктовый бот на [aiogram 3](https://docs.aiogram.dev/) с PostgreSQL, Redis, фоновыми задачами и Docker Compose. Идеально для продакшен-развертывания.
+
+## Быстрый старт
+
+```bash
+uv sync --locked
+# Укажите BOT_TOKEN, DATABASE_URL, REDIS_URL в .env
+uv run {{ package_name }}
+```
+
+Токен можно получить у [@BotFather](https://t.me/BotFather). Файл `.env` уже создан и добавлен в `.gitignore`.
+
+## Что внутри
+
+| Файл | Назначение |
+| --- | --- |
+| `src/{{ package_name }}/__main__.py` | Точка входа: запуск бота, API, worker или scheduler |
+| `src/{{ package_name }}/bot.py` | Фабрики `create_bot()` и `create_dispatcher()` |
+| `src/{{ package_name }}/handlers.py` | Обработчики сообщений и роутеры |
+| `src/{{ package_name }}/config.py` | Настройки из переменных окружения и `.env` |
+| `src/{{ package_name }}/i18n.py` | Локализация RU/EN по языку профиля Telegram |
+| `src/{{ package_name }}/models.py` | SQLAlchemy модели (User, Reminder, Note, JobResult) |
+| `src/{{ package_name }}/database.py` | Управление сессиями БД |
+| `src/{{ package_name }}/worker.py` | Фоновые задачи с arq (напоминания, очистка) |
+| `src/{{ package_name }}/scheduler.py` | Планировщик периодических задач |
+| `src/{{ package_name }}/api.py` | FastAPI health endpoint |
+| `src/{{ package_name }}/utils.py` | Утилиты (rate limiting, health check) |
+| `src/{{ package_name }}/locales/` | Тексты сообщений в формате Fluent (`.ftl`) |
+| `tests/` | Тесты с mocked Redis/БД |
+| `migrations/` | Alembic миграции |
+| `docker-compose.yml` | Docker Compose для разработки |
+| `docker-compose.prod.yml` | Docker Compose для продакшена |
+
+## Как это работает
+
+1. **Бот** (`uv run {{ package_name }}`): Основной бот с long polling
+2. **Worker** (`uv run {{ package_name }} worker`): Фоновые задачи (напоминания, очистка)
+3. **Scheduler** (`uv run {{ package_name }} scheduler`): Периодические задачи
+4. **API** (`uv run {{ package_name }} api`): Health check endpoint
+
+### Фичи
+
+- **PostgreSQL** с SQLAlchemy 2 и Alembic для миграций
+- **Redis** для кэширования и очереди задач
+- **arq worker** для асинхронных фоновых задач
+- **FastAPI** health endpoint для мониторинга
+- **Docker Compose** для разработки и продакшена
+- **Rate limiting** для защиты от спама
+- **Билингвальный** интерфейс (EN/RU)
+
+## Разработка
+
+```bash
+# Запуск бота
+uv run {{ package_name }}
+
+# Запуск worker
+uv run {{ package_name }} worker
+
+# Запуск scheduler
+uv run {{ package_name }} scheduler
+
+# Запуск API
+uv run {{ package_name }} api
+
+# Запуск всех сервисов через Docker
+docker-compose up -d
+```
+
+## Docker
+
+Для разработки:
+```bash
+docker-compose up -d
+```
+
+Для продакшена:
+```bash
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+## Проверки
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check
+uv run pytest
+```
+
+Те же команды выполняются в GitHub Actions (`.github/workflows/ci.yml`).
+
+## Куда развивать
+
+- Добавить Mini App integration
+- Добавить платежи
+- Добавить админ-панель
+- Добавить логирование в файлы
+- Добавить мониторинг и метрики
+- Добавить backup/restore для БД
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE).
+{% else %}
+A production bot built with [aiogram 3](https://docs.aiogram.dev/) featuring PostgreSQL, Redis, background workers, and Docker Compose. Perfect for production deployment.
+
+## Quick start
+
+```bash
+uv sync --locked
+# Set BOT_TOKEN, DATABASE_URL, REDIS_URL in .env
+uv run {{ package_name }}
+```
+
+Get a token from [@BotFather](https://t.me/BotFather). `.env` is already created and ignored by Git.
+
+## What's inside
+
+| File | Purpose |
+| --- | --- |
+| `src/{{ package_name }}/__main__.py` | Entry point: run bot, API, worker or scheduler |
+| `src/{{ package_name }}/bot.py` | `create_bot()` and `create_dispatcher()` factories |
+| `src/{{ package_name }}/handlers.py` | Message handlers and routers |
+| `src/{{ package_name }}/config.py` | Settings loaded from environment variables and `.env` |
+| `src/{{ package_name }}/i18n.py` | RU/EN localization based on the Telegram profile |
+| `src/{{ package_name }}/models.py` | SQLAlchemy models (User, Reminder, Note, JobResult) |
+| `src/{{ package_name }}/database.py` | Database session management |
+| `src/{{ package_name }}/worker.py` | Background tasks with arq (reminders, cleanup) |
+| `src/{{ package_name }}/scheduler.py` | Periodic task scheduler |
+| `src/{{ package_name }}/api.py` | FastAPI health endpoint |
+| `src/{{ package_name }}/utils.py` | Utilities (rate limiting, health check) |
+| `src/{{ package_name }}/locales/` | Message catalogs in Fluent (`.ftl`) format |
+| `tests/` | Tests with mocked Redis/DB |
+| `migrations/` | Alembic migrations |
+| `docker-compose.yml` | Docker Compose for development |
+| `docker-compose.prod.yml` | Docker Compose for production |
+
+## How it works
+
+1. **Bot** (`uv run {{ package_name }}`): Main bot with long polling
+2. **Worker** (`uv run {{ package_name }} worker`): Background tasks (reminders, cleanup)
+3. **Scheduler** (`uv run {{ package_name }} scheduler`): Periodic tasks
+4. **API** (`uv run {{ package_name }} api`): Health check endpoint
+
+### Features
+
+- **PostgreSQL** with SQLAlchemy 2 and Alembic for migrations
+- **Redis** for caching and task queue
+- **arq worker** for async background tasks
+- **FastAPI** health endpoint for monitoring
+- **Docker Compose** for development and production
+- **Rate limiting** for spam protection
+- **Bilingual** interface (EN/RU)
+
+## Development
+
+```bash
+# Run bot
+uv run {{ package_name }}
+
+# Run worker
+uv run {{ package_name }} worker
+
+# Run scheduler
+uv run {{ package_name }} scheduler
+
+# Run API
+uv run {{ package_name }} api
+
+# Run all services via Docker
+docker-compose up -d
+```
+
+## Docker
+
+For development:
+```bash
+docker-compose up -d
+```
+
+For production:
+```bash
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+## Checks
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check
+uv run pytest
+```
+
+The same commands run in GitHub Actions (`.github/workflows/ci.yml`).
+
+## Next steps
+
+- Add Mini App integration
+- Add payment processing
+- Add admin panel
+- Add file logging
+- Add monitoring and metrics
+- Add backup/restore for DB
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+{% endif %}

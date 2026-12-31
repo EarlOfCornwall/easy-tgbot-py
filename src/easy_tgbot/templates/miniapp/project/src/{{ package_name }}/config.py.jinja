@@ -1,0 +1,73 @@
+"""Application settings loaded from environment variables and .env."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Runtime configuration.
+
+    Values are read from environment variables first and then from ``.env``.
+    The file is optional, which keeps tests and containers easy to configure.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # Bot configuration
+    bot_token: SecretStr
+    bot_name: str = "{{ package_name }}"
+    default_locale: Literal["en", "ru"] = "{{ default_locale }}"
+    log_level: str = "INFO"
+
+    # Database configuration
+    database_url: str = "{{ options.database_url }}"
+
+    # Web configuration
+    web_secret_key: str = "{{ options.web_secret_key }}"
+    web_port: int = int("{{ options.web_port }}")
+
+    @field_validator("bot_token")
+    @classmethod
+    def _token_must_be_replaced(cls, value: SecretStr) -> SecretStr:
+        token = value.get_secret_value().strip()
+        if not token or token == "replace-me":
+            raise ValueError("Set BOT_TOKEN in .env to the token you received from @BotFather.")
+        return SecretStr(token)
+
+    @field_validator("log_level")
+    @classmethod
+    def _normalise_log_level(cls, value: str) -> str:
+        level = value.strip().upper()
+        if level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
+            raise ValueError("LOG_LEVEL must be DEBUG, INFO, WARNING, ERROR or CRITICAL.")
+        return level
+
+    @field_validator("database_url")
+    @classmethod
+    def _database_url_must_be_set(cls, value: str) -> str:
+        if not value or value == "postgresql+asyncpg://user:password@localhost/dbname":
+            raise ValueError("Set DATABASE_URL in .env to your PostgreSQL connection string.")
+        return value
+
+    @field_validator("web_secret_key")
+    @classmethod
+    def _web_secret_key_must_be_set(cls, value: str) -> str:
+        if not value or value == "your-secret-key-change-this":
+            raise ValueError("Set WEB_SECRET_KEY in .env to a secure random string.")
+        return value
+
+    @field_validator("web_port")
+    @classmethod
+    def _web_port_must_be_valid(cls, value: int) -> int:
+        if not (1024 <= value <= 65535):
+            raise ValueError("WEB_PORT must be between 1024 and 65535.")
+        return value

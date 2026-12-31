@@ -1,0 +1,1 @@
+"""Terminal User Interface for easy-tgbot using Textual."""

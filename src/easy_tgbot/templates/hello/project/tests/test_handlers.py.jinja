@@ -1,0 +1,102 @@
+"""Behavioural tests for /start, /help, the inline button and fallback."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from aiogram import Bot, Dispatcher
+from aiogram.methods import AnswerCallbackQuery, SendMessage
+from aiogram.types import InlineKeyboardMarkup, Update
+
+from tests.conftest import FakeSession
+from tests.factories import last_text, sent_messages
+
+
+async def test_start_replies_in_english(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    await dispatcher.feed_update(bot, make_message_update("/start", "en"))
+
+    request = sent_messages(session)[-1]
+    assert "Hi, Ada!" in request.text
+    assert isinstance(request.reply_markup, InlineKeyboardMarkup)
+    button = request.reply_markup.inline_keyboard[0][0]
+    assert button.text == "About this bot"
+    assert button.callback_data == "about"
+
+
+async def test_start_replies_in_russian_for_ru_locale(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    await dispatcher.feed_update(bot, make_message_update("/start", "ru-RU"))
+
+    request = sent_messages(session)[-1]
+    assert "Привет, Ada!" in request.text
+    assert isinstance(request.reply_markup, InlineKeyboardMarkup)
+    assert request.reply_markup.inline_keyboard[0][0].text == "О боте"
+
+
+async def test_unknown_language_uses_default_locale(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    await dispatcher.feed_update(bot, make_message_update("/start", "de"))
+
+    assert "Hi, Ada!" in last_text(session)
+
+
+async def test_first_name_is_html_escaped(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    update = make_message_update("/start", "en", first_name="<b>Ada</b>")
+
+    await dispatcher.feed_update(bot, update)
+
+    assert "&lt;b&gt;Ada&lt;/b&gt;" in last_text(session)
+
+
+async def test_help_command(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    await dispatcher.feed_update(bot, make_message_update("/help", "en"))
+
+    assert "Commands:" in last_text(session)
+
+
+async def test_about_button_answers_callback_and_sends_about(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_callback_update: Callable[..., Update],
+) -> None:
+    await dispatcher.feed_update(bot, make_callback_update("about", "ru"))
+
+    assert any(isinstance(request, AnswerCallbackQuery) for request in session.requests)
+    assert "собран на aiogram 3" in last_text(session)
+
+
+async def test_unknown_text_gets_friendly_fallback(
+    dispatcher: Dispatcher,
+    bot: Bot,
+    session: FakeSession,
+    make_message_update: Callable[..., Update],
+) -> None:
+    await dispatcher.feed_update(bot, make_message_update("hello there", "en"))
+
+    messages: list[SendMessage] = sent_messages(session)
+    assert len(messages) == 1
+    assert "I only understand commands for now." in messages[0].text

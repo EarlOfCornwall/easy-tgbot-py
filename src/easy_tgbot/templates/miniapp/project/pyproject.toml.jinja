@@ -1,0 +1,63 @@
+[project]
+name = "{{ distribution_name }}"
+version = "0.1.0"
+description = "{{ description }}"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "{{ author }}" }]
+
+[dependency-groups]
+dev = [
+    "pytest>=9,<10",
+    "pytest-asyncio>=1.5,<2",
+    "ruff>=0.17,<0.18",
+    "ty>=1.5,<2",
+]
+
+[dependencies]
+aiogram = ">=3.34,<4"
+aiogram-i18n = ">=1.5,<2"
+fluent-compiler = ">=1.2,<2"
+pydantic-settings = ">=2.16,<3"
+sqlalchemy[asyncio] = ">=2.0,<3"
+alembic = ">=1.12,<2"
+asyncpg = ">=0.29,<0.30"
+fastapi = ">=0.104,<0.105"
+uvicorn[standard] = ">=0.24,<0.25"
+httpx = ">=0.25,<0.26"
+python-jose[cryptography] = ">=3.3,<4"
+passlib[bcrypt] = ">=1.7.4,<1.8"
+
+[project.scripts]
+{{ package_name }} = "{{ package_name }}.__main__:run_bot"
+{{ package_name }}-web = "{{ package_name }}.__main__:run_web"
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "{{ package_name }}"
+module-root = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ASYNC"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["RUF001"]
+"tests/conftest.py" = ["ASYNC109"]
+
+[tool.ruff.format]
+quote-style = "double"

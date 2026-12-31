@@ -1,0 +1,70 @@
+"""Application settings loaded from environment variables and .env."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Runtime configuration.
+
+    Values are read from environment variables first and then from ``.env``.
+    The file is optional, which keeps tests and containers easy to configure.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # Bot configuration
+    bot_token: SecretStr
+    bot_name: str = "{{ package_name }}"
+    default_locale: Literal["en", "ru"] = "{{ default_locale }}"
+    log_level: str = "INFO"
+
+    # Database configuration
+    database_url: str = "{{ options.database_url }}"
+
+    # Redis configuration
+    redis_url: str = "{{ options.redis_url }}"
+
+    # Feature flags
+    enable_scheduler: bool = {{ options.enable_scheduler }}
+    enable_worker: bool = {{ options.enable_worker }}
+    enable_api: bool = {{ options.enable_api }}
+
+    @field_validator("bot_token")
+    @classmethod
+    def _token_must_be_replaced(cls, value: SecretStr) -> SecretStr:
+        token = value.get_secret_value().strip()
+        if not token or token == "replace-me":
+            raise ValueError("Set BOT_TOKEN in .env to the token you received from @BotFather.")
+        return SecretStr(token)
+
+    @field_validator("log_level")
+    @classmethod
+    def _normalise_log_level(cls, value: str) -> str:
+        level = value.strip().upper()
+        if level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
+            raise ValueError("LOG_LEVEL must be DEBUG, INFO, WARNING, ERROR or CRITICAL.")
+        return level
+
+    @field_validator("database_url")
+    @classmethod
+    def _database_url_must_be_set(cls, value: str) -> str:
+        if not value or value == "postgresql+asyncpg://user:password@localhost/dbname":
+            raise ValueError("Set DATABASE_URL in .env to your PostgreSQL connection string.")
+        return value
+
+    @field_validator("redis_url")
+    @classmethod
+    def _redis_url_must_be_set(cls, value: str) -> str:
+        if not value or value == "redis://localhost:6379":
+            raise ValueError("Set REDIS_URL in .env to your Redis connection string.")
+        return value

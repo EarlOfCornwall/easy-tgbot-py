@@ -1,0 +1,98 @@
+"""Start the bot with long polling: ``uv run {{ package_name }}``."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import signal
+import sys
+from contextlib import asynccontextmanager
+
+from aiogram import Bot, Dispatcher
+from aiogram.enums import ParseMode
+
+from {{ package_name }}.auth import init_auth
+from {{ package_name }}.bot import create_bot, create_dispatcher
+from {{ package_name }}.config import Settings
+from {{ package_name }}.database import init_db
+from {{ package_name }}.utils import setup_logging
+
+
+@asynccontextmanager
+async def lifespan(settings: Settings):
+    """Application lifespan manager."""
+    # Initialize database
+    await init_db(settings)
+    
+    # Initialize authentication
+    init_auth(settings)
+    
+    try:
+        yield
+    finally:
+        # Cleanup
+        pass
+
+
+async def main() -> None:
+    """Main application entry point."""
+    # Load settings
+    settings = Settings()
+    
+    # Setup logging
+    setup_logging(settings)
+    logging.basicConfig(
+        level=settings.log_level,
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    )
+    
+    logger = logging.getLogger(__name__)
+    logger.info("Starting {{ package_name }}")
+    
+    # Create bot and dispatcher
+    bot = create_bot(settings)
+    dispatcher = create_dispatcher(settings)
+    
+    # Handle signals for graceful shutdown
+    def signal_handler():
+        logger.info("Received shutdown signal")
+        asyncio.create_task(dispatcher.stop_polling(bot))
+    
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
+    
+    try:
+        # Start polling
+        await dispatcher.start_polling(bot)
+    finally:
+        # Cleanup
+        await bot.session.close()
+        logger.info("Application shutdown complete")
+
+
+def run_bot() -> None:
+    """Run the bot synchronously."""
+    asyncio.run(main())
+
+
+def run_web() -> None:
+    """Run the web server."""
+    settings = Settings()
+    setup_logging(settings)
+    
+    from {{ package_name }}.web import run_web
+    run_web(settings)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        command = sys.argv[1]
+        if command == "bot":
+            run_bot()
+        elif command == "web":
+            run_web()
+        else:
+            print("Usage: python __main__.py [bot|web]")
+    else:
+        # Default: run the bot
+        run_bot()

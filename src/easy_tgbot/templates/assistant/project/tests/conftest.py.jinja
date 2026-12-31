@@ -1,0 +1,173 @@
+"""Shared test fixtures: a network-free fake Telegram session and update builders."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncGenerator, Callable
+from datetime import UTC, datetime
+from typing import Any
+
+import pytest
+from aiogram import Bot, Dispatcher
+from aiogram.client.session.base import BaseSession
+from aiogram.methods import TelegramMethod
+from aiogram.types import CallbackQuery, Chat, Message, Update, User
+
+from {{ package_name }}.bot import create_dispatcher
+from {{ package_name }}.config import Settings
+
+
+class FakeSession(BaseSession):
+    """Records outgoing Bot API calls instead of sending them to Telegram."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.requests: list[TelegramMethod[Any]] = []
+
+    async def close(self) -> None:
+        return None
+
+    async def make_request(
+        self, bot: Bot, method: TelegramMethod[Any], timeout: int | None = None
+    ) -> Any:
+        del bot, timeout
+        self.requests.append(method)
+        return True
+
+    async def stream_content(
+        self,
+        url: str,
+        headers: dict[str, Any] | None = None,
+        timeout: int = 30,
+        chunk_size: int = 65536,
+        raise_for_status: bool = True,
+    ) -> AsyncGenerator[bytes, None]:
+        del url, headers, timeout, chunk_size, raise_for_status
+        yield b""
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(
+        _env_file=None,
+        bot_token="42:TEST_TOKEN",
+        default_locale="en",
+        log_level="INFO",
+    )
+
+
+@pytest.fixture
+def session() -> FakeSession:
+    return FakeSession()
+
+
+@pytest.fixture
+def bot(settings: Settings, session: FakeSession) -> Bot:
+    return Bot(token=settings.bot_token.get_secret_value(), session=session)
+
+
+class MockI18nMiddleware:
+    """Mock i18n middleware for tests."""
+    
+    def __init__(self):
+        self.core = MockI18nCore()
+    
+    async def startup(self, *args, **kwargs):
+        pass
+    
+    async def shutdown(self, *args, **kwargs):
+        pass
+    
+    def get(self, key: str, **kwargs) -> str:
+        """Mock i18n.get() method."""
+        if key == "greet-intro":
+            return "Hello! I'm your personal assistant. Let's learn a bit about you. Send /help to see what I can do."
+        elif key == "help-text":
+            return "Commands:\n/start — start the conversation\n/help — show this help\n/reset — reset the conversation to the beginning"
+        elif key == "reset-text":
+            return "The conversation has been reset."
+        elif key == "ask-name":
+            return "What's your name?"
+        elif key == "ask-age":
+            return "How old are you?"
+        elif key == "ask-interests":
+            return "What are you interested in? (e.g., programming, sports, music)"
+        elif key == "error-empty":
+            return "Please provide a valid answer."
+        elif key == "error-invalid-age":
+            return "Please enter a valid age (0-150)."
+        elif key == "confirm-intro":
+            return f"Here's what I have:\nName: {kwargs.get('name', '')}\nAge: {kwargs.get('age', '')}\nInterests: {kwargs.get('interests', '')}\nIs this correct?"
+        elif key == "done-intro":
+            return f"Great! Your profile has been saved.\nYou can now use this bot for your personal assistant needs."
+        return key
+
+
+class MockI18nCore:
+    """Mock i18n core for tests."""
+    
+    async def startup(self):
+        pass
+    
+    async def shutdown(self):
+        pass
+
+
+@pytest.fixture
+async def dispatcher(settings: Settings) -> AsyncGenerator[Dispatcher, None]:
+    instance = create_dispatcher(settings)
+    # start_polling() normally triggers this startup hook; tests call it directly.
+    i18n = instance["i18n_middleware"]
+    await i18n.core.startup()
+    yield instance
+    await i18n.core.shutdown()
+
+
+@pytest.fixture
+def make_message_update() -> Callable[..., Update]:
+    def factory(
+        text: str,
+        language_code: str = "en",
+        first_name: str = "Ada",
+        update_id: int = 1,
+    ) -> Update:
+        user = User(id=1, is_bot=False, first_name=first_name, language_code=language_code)
+        chat = Chat(id=1, type="private")
+        message = Message(
+            message_id=update_id,
+            date=datetime.now(UTC),
+            chat=chat,
+            from_user=user,
+            text=text,
+        )
+        return Update(update_id=update_id, message=message)
+
+    return factory
+
+
+@pytest.fixture
+def make_callback_update() -> Callable[..., Update]:
+    def factory(
+        data: str,
+        language_code: str = "en",
+        first_name: str = "Ada",
+        update_id: int = 2,
+    ) -> Update:
+        user = User(id=1, is_bot=False, first_name=first_name, language_code=language_code)
+        chat = Chat(id=1, type="private")
+        message = Message(
+            message_id=update_id,
+            date=datetime.now(UTC),
+            chat=chat,
+            from_user=user,
+            text="menu",
+        )
+        callback = CallbackQuery(
+            id="callback-1",
+            from_user=user,
+            chat_instance="test",
+            data=data,
+            message=message,
+        )
+        return Update(update_id=update_id, callback_query=callback)
+
+    return factory

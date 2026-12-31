@@ -1,0 +1,25 @@
+"""Finite State Machine states for the Assistant bot."""
+
+from __future__ import annotations
+
+from aiogram import F
+from aiogram.fsm.state import State, StatesGroup
+
+
+class AssistantStates(StatesGroup):
+    """Main conversation flow."""
+
+    # Greeting and introduction
+    greet = State()
+    # Collecting user information
+    ask_name = State()
+    ask_age = State()
+    ask_interests = State()
+    # Confirmation
+    confirm = State()
+    # End of conversation
+    done = State()
+
+
+# Shortcut for the current state
+CurrentState = AssistantStates

@@ -1,0 +1,30 @@
+"""Database connection and session management utilities."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+
+from {{ package_name }}.config import Settings
+from {{ package_name }}.models import init_database, get_session
+
+
+@asynccontextmanager
+async def get_db_session():
+    """Get a database session with automatic cleanup."""
+    async with get_session() as session:
+        try:
+            yield session
+        finally:
+            await session.close()
+
+
+async def init_db(settings: Settings) -> None:
+    """Initialize the database connection."""
+    init_database(settings.database_url)
+
+
+async def close_db() -> None:
+    """Close the database connection."""
+    # SQLAlchemy engine handles connection pooling automatically
+    # No explicit close needed for normal operation
+    pass

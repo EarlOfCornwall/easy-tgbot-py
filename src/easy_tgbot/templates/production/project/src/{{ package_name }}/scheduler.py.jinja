@@ -1,0 +1,160 @@
+"""Scheduled tasks with arq for periodic jobs."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from datetime import datetime, timedelta
+from typing import Any
+
+import redis.asyncio as redis
+from arq import RedisSettings, func, run_worker
+from arq.connections import Redis
+
+from {{ package_name }}.config import Settings
+from {{ package_name }}.worker import WorkerSettings
+
+logger = logging.getLogger(__name__)
+
+
+class Scheduler:
+    """Scheduler for periodic background tasks."""
+
+    def __init__(self, redis: Redis, settings: Settings):
+        self.redis = redis
+        self.settings = settings
+        self.tasks: dict[str, asyncio.Task] = {}
+
+    async def start(self) -> None:
+        """Start all scheduled tasks."""
+        if not self.settings.enable_scheduler:
+            logger.info("Scheduler disabled")
+            return
+
+        logger.info("Starting scheduler")
+
+        # Schedule periodic tasks
+        await self.schedule_periodic_task(
+            "check_reminders",
+            WorkerSettings.cleanup_interval,
+            self.check_reminders,
+        )
+
+        await self.schedule_periodic_task(
+            "cleanup_old_jobs",
+            WorkerSettings.cleanup_interval * 2,
+            self.cleanup_old_jobs,
+        )
+
+        await self.schedule_periodic_task(
+            "health_check",
+            300,  # 5 minutes
+            self.health_check,
+        )
+
+    async def stop(self) -> None:
+        """Stop all scheduled tasks."""
+        logger.info("Stopping scheduler")
+
+        for task_name, task in self.tasks.items():
+            if not task.done():
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+
+        self.tasks.clear()
+
+    async def schedule_periodic_task(
+        self,
+        task_name: str,
+        interval: float,
+        coro: Any,
+        *args: Any,
+        **kwargs: Any,
+    ) -> None:
+        """Schedule a periodic task."""
+        async def periodic_task():
+            while True:
+                try:
+                    await coro(*args, **kwargs)
+                    await asyncio.sleep(interval)
+                except asyncio.CancelledError:
+                    raise
+                except Exception as e:
+                    logger.error(f"Error in periodic task {task_name}: {e}")
+                    await asyncio.sleep(interval)
+
+        task = asyncio.create_task(periodic_task(), name=f"scheduler_{task_name}")
+        self.tasks[task_name] = task
+
+    async def check_reminders(self) -> None:
+        """Check for due reminders."""
+        try:
+            count = await self.redis.enqueue_job(
+                "check_reminders",
+                _job_id=f"scheduler_check_reminders_{datetime.now().isoformat()}",
+                _timeout=WorkerSettings.reminder_timeout,
+            )
+            logger.info(f"Scheduled reminder check: {count}")
+        except Exception as e:
+            logger.error(f"Failed to schedule reminder check: {e}")
+
+    async def cleanup_old_jobs(self) -> None:
+        """Clean up old job results."""
+        try:
+            count = await self.redis.enqueue_job(
+                "cleanup_old_jobs",
+                _job_id=f"scheduler_cleanup_{datetime.now().isoformat()}",
+                _timeout=WorkerSettings.cleanup_timeout,
+            )
+            logger.info(f"Scheduled job cleanup: {count}")
+        except Exception as e:
+            logger.error(f"Failed to schedule job cleanup: {e}")
+
+    async def health_check(self) -> None:
+        """Perform a health check."""
+        try:
+            result = await self.redis.enqueue_job(
+                "health_check",
+                _job_id=f"scheduler_health_check_{datetime.now().isoformat()}",
+                _timeout=10,
+            )
+            logger.info(f"Scheduled health check: {result}")
+        except Exception as e:
+            logger.error(f"Failed to schedule health check: {e}")
+
+
+async def start_scheduler(settings: Settings) -> Scheduler:
+    """Start the scheduler."""
+    redis_settings = RedisSettings(
+        host=settings.redis_url.split("://")[1].split(":")[0],
+        port=int(settings.redis_url.split(":")[1].split("/")[0]),
+        password=settings.redis_url.split("@")[1].split(":")[0] if "@" in settings.redis_url else None,
+        db=int(settings.redis_url.split("/")[-1]) if "/" in settings.redis_url else 0,
+    )
+    
+    redis = redis.Redis.from_url(settings.redis_url)
+    
+    scheduler = Scheduler(redis, settings)
+    await scheduler.start()
+    
+    return scheduler
+
+
+async def stop_scheduler(scheduler: Scheduler) -> None:
+    """Stop the scheduler."""
+    await scheduler.stop()
+
+
+if __name__ == "__main__":
+    # Run scheduler from command line
+    import sys
+    
+    if len(sys.argv) > 1:
+        # Load settings from environment
+        settings = Settings()
+        asyncio.run(start_scheduler(settings))
+    else:
+        print("Usage: python scheduler.py")

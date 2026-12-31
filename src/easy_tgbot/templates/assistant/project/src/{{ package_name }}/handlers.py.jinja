@@ -1,0 +1,193 @@
+"""Handlers for the Assistant bot: commands and FSM flow."""
+
+from __future__ import annotations
+
+from aiogram import F, Router
+from aiogram.filters import Command, CommandStart
+from aiogram.fsm.context import FSMContext
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram_i18n import I18nContext
+
+from {{ package_name }}.i18n import resolve_locale
+
+
+class AssistantStates:
+    """Main conversation flow."""
+
+    GREET = "greet"
+    ASK_NAME = "ask_name"
+    ASK_AGE = "ask_age"
+    ASK_INTERESTS = "ask_interests"
+    CONFIRM = "confirm"
+    DONE = "done"
+
+
+router = Router(name="assistant")
+
+
+async def _get_state_key(state: FSMContext) -> str:
+    """Return a human-readable state name for the current FSM state."""
+    current_state = await state.get_state()
+    if current_state is None:
+        return "greet"
+    # States are stored as strings like "assistant:greet"
+    return current_state.split(":")[1]
+
+
+def _main_keyboard(i18n: I18nContext) -> InlineKeyboardMarkup:
+    """Main menu with navigation options."""
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=i18n.get("menu-help"), callback_data="help")],
+            [InlineKeyboardButton(text=i18n.get("menu-reset"), callback_data="reset")],
+        ]
+    )
+
+
+async def cmd_start(message: Message, state: FSMContext, i18n: I18nContext) -> None:
+    """Start the assistant conversation."""
+    await state.clear()
+    await state.set_state(AssistantStates.GREET)
+    await message.answer(
+        i18n.get("greet-intro"),
+        reply_markup=_main_keyboard(i18n),
+    )
+
+
+async def cmd_help(message: Message, i18n: I18nContext) -> None:
+    """Show help information."""
+    await message.answer(
+        i18n.get("help-text"),
+        reply_markup=_main_keyboard(i18n),
+    )
+
+
+async def cmd_reset(message: Message, state: FSMContext, i18n: I18nContext) -> None:
+    """Reset the conversation to the beginning."""
+    await state.clear()
+    await message.answer(
+        i18n.get("reset-text"),
+        reply_markup=_main_keyboard(i18n),
+    )
+
+
+async def cmd_ask_name(message: Message, state: FSMContext, i18n: I18nContext) -> None:
+    """Ask for the user's name."""
+    await state.set_state(AssistantStates.ASK_NAME)
+    await message.answer(
+        i18n.get("ask-name"),
+        reply_markup=_main_keyboard(i18n),
+    )
+
+
+async def process_name(message: Message, state: FSMContext, i18n: I18nContext) -> None:
+    """Process the user's name and proceed to the next step."""
+    name = message.text.strip()
+    if not name:
+        await message.answer(i18n.get("error-empty"), reply_markup=_main_keyboard(i18n))
+        return
+
+    await state.update_data(name=name)
+    await state.set_state(AssistantStates.ASK_AGE)
+    await message.answer(
+        i18n.get("ask-age"),
+        reply_markup=_main_keyboard(i18n),
+    )
+
+
+async def cmd_ask_age(message: Message, state: FSMContext, i18n: I18nContext) -> None:
+    """Ask for the user's age."""
+    await state.set_state(AssistantStates.ASK_AGE)
+    await message.answer(
+        i18n.get("ask-age"),
+        reply_markup=_main_keyboard(i18n),
+    )
+
+
+async def process_age(message: Message, state: FSMContext, i18n: I18nContext) -> None:
+    """Process the user's age and proceed to the next step."""
+    age_text = message.text.strip()
+    if not age_text:
+        await message.answer(i18n.get("error-empty"), reply_markup=_main_keyboard(i18n))
+        return
+
+    try:
+        age = int(age_text)
+        if age < 0 or age > 150:
+            await message.answer(i18n.get("error-invalid-age"), reply_markup=_main_keyboard(i18n))
+            return
+    except ValueError:
+        await message.answer(i18n.get("error-invalid-age"), reply_markup=_main_keyboard(i18n))
+        return
+
+    await state.update_data(age=age)
+    await state.set_state(AssistantStates.ASK_INTERESTS)
+    await message.answer(
+        i18n.get("ask-interests"),
+        reply_markup=_main_keyboard(i18n),
+    )
+
+
+async def cmd_ask_interests(message: Message, state: FSMContext, i18n: I18nContext) -> None:
+    """Ask for the user's interests."""
+    await state.set_state(AssistantStates.ASK_INTERESTS)
+    await message.answer(
+        i18n.get("ask-interests"),
+        reply_markup=_main_keyboard(i18n),
+    )
+
+
+async def process_interests(message: Message, state: FSMContext, i18n: I18nContext) -> None:
+    """Process the user's interests and show summary."""
+    interests = message.text.strip()
+    if not interests:
+        await message.answer(i18n.get("error-empty"), reply_markup=_main_keyboard(i18n))
+        return
+
+    await state.update_data(interests=interests)
+    await state.set_state(AssistantStates.CONFIRM)
+
+    data = await state.get_data()
+    await message.answer(
+        i18n.get("confirm-intro", name=data.get("name", ""), age=data.get("age", ""), interests=data.get("interests", "")),
+        reply_markup=_main_keyboard(i18n),
+    )
+
+
+async def cmd_confirm(message: Message, state: FSMContext, i18n: I18nContext) -> None:
+    """Confirm the information and finish the conversation."""
+    data = await state.get_data()
+    name = data.get("name", "")
+    age = data.get("age", "")
+    interests = data.get("interests", "")
+
+    await message.answer(
+        i18n.get("done-intro", name=name, age=age, interests=interests),
+        reply_markup=_main_keyboard(i18n),
+    )
+    await state.clear()
+
+
+def create_router() -> Router:
+    """Build a fresh router so every dispatcher (and every test) is isolated."""
+    router = Router(name="assistant")
+    router.message.register(cmd_start, CommandStart())
+    router.message.register(cmd_help, Command("help"))
+    router.message.register(cmd_reset, Command("reset"))
+
+    # Name collection
+    router.message.register(cmd_ask_name, F.text == i18n.get("btn-ask-name"))
+    router.message.register(process_name, AssistantStates.ASK_NAME)
+
+    # Age collection
+    router.message.register(cmd_ask_age, F.text == i18n.get("btn-ask-age"))
+    router.message.register(process_age, AssistantStates.ASK_AGE)
+
+    # Interests collection
+    router.message.register(cmd_ask_interests, F.text == i18n.get("btn-ask-interests"))
+    router.message.register(process_interests, AssistantStates.ASK_INTERESTS)
+
+    # Confirmation
+    router.message.register(cmd_confirm, F.text == i18n.get("btn-confirm"))
+
+    return router

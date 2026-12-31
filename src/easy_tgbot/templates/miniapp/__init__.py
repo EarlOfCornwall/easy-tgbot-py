@@ -1,0 +1,1 @@
+"""MiniApp template for bot generation with Mini App integration."""

@@ -1,0 +1,26 @@
+schema_version = 1
+id = "production"
+name = "Production Bot"
+order = 3
+difficulty = "advanced"
+runtime = "docker"
+tags = ["database", "docker", "redis", "worker", "scheduler"]
+
+tagline = { en = "Advanced bot with PostgreSQL, Redis, background workers, Docker, and scheduled tasks", ru = "Продуктовый бот с PostgreSQL, Redis, фоновыми задачами, Docker и запланированными задачами" }
+
+description = { en = "A production-ready bot with PostgreSQL database, Redis caching, background workers, Docker Compose, and scheduled tasks. Includes FastAPI health endpoint, comprehensive logging, and monitoring.", ru = "Готовый к продакшену бот с PostgreSQL, Redis, фоновыми задачами, Docker Compose и запланированными задачами. Включает FastAPI health endpoint, логирование и мониторинг." }
+
+highlights = { en = ["PostgreSQL with SQLAlchemy 2 and Alembic migrations", "Redis for caching and background job queue", "arq worker for async background tasks", "FastAPI health check endpoint", "Docker Compose setup", "Scheduled reminders and periodic tasks", "Production-ready logging and monitoring"], ru = ["PostgreSQL с SQLAlchemy 2 и миграциями Alembic", "Redis для кэширования и очереди задач", "arq worker для асинхронных фоновых задач", "FastAPI health endpoint", "Docker Compose", "Запланированные напоминания и задачи", "Готовое к продакшену логирование и мониторинг"] }
+
+options = [
+    { key = "database_url", type = "text", default = "postgresql+asyncpg://user:password@localhost/dbname", label = { en = "Database URL", ru = "URL базы данных" }, help = { en = "PostgreSQL connection string", ru = "Строка подключения PostgreSQL" } },
+    { key = "redis_url", type = "text", default = "redis://localhost:6379", label = { en = "Redis URL", ru = "URL Redis" }, help = { en = "Redis connection string", ru = "Строка подключения Redis" } },
+    { key = "enable_scheduler", type = "bool", default = true, label = { en = "Enable Scheduler", ru = "Включить планировщик" }, help = { en = "Enable scheduled tasks and reminders", ru = "Включить запланированные задачи и напоминания" } },
+    { key = "enable_worker", type = "bool", default = true, label = { en = "Enable Worker", ru = "Включить worker" }, help = { en = "Enable background worker for async tasks", ru = "Включить background worker для асинхронных задач" } },
+    { key = "enable_api", type = "bool", default = true, label = { en = "Enable API", ru = "Включить API" }, help = { en = "Enable FastAPI health endpoint", ru = "Включить FastAPI health endpoint" } },
+]
+
+
+
+
+

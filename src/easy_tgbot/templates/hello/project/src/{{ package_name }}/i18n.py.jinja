@@ -1,0 +1,88 @@
+"""English/Russian localization wired to the user's Telegram profile."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from aiogram import Dispatcher
+from aiogram.types import TelegramObject, User
+from aiogram_i18n import I18nMiddleware
+from aiogram_i18n.cores import FluentCompileCore
+
+LOCALES_DIR = Path(__file__).resolve().parent / "locales"
+
+# Update fields that can carry the user who triggered an event.
+_USER_EVENT_FIELDS = (
+    "message",
+    "edited_message",
+    "callback_query",
+    "inline_query",
+    "chosen_inline_result",
+    "shipping_query",
+    "pre_checkout_query",
+    "my_chat_member",
+    "chat_member",
+    "chat_join_request",
+    "business_message",
+    "edited_business_message",
+)
+
+
+def resolve_locale(language_code: str | None, default_locale: str = "en") -> str:
+    """Map a Telegram language code to one of the bundled locales."""
+    code = (language_code or "").strip().lower()
+    if code.startswith("ru"):
+        return "ru"
+    if code.startswith("en"):
+        return "en"
+    return default_locale
+
+
+def _event_user(event: TelegramObject) -> User | None:
+    """Find the acting user on both resolved events and raw Update objects."""
+    direct = getattr(event, "from_user", None)
+    if isinstance(direct, User):
+        return direct
+    for field in _USER_EVENT_FIELDS:
+        nested = getattr(event, field, None)
+        candidate = getattr(nested, "from_user", None)
+        if isinstance(candidate, User):
+            return candidate
+    return None
+
+
+class TelegramLocaleManager:
+    """Stateless locale manager: follow the language saved in Telegram."""
+
+    def __init__(self, default_locale: str = "en") -> None:
+        self.default_locale = default_locale
+        self.locale_getter = self.get_locale
+        self.locale_setter = self.set_locale
+
+    async def startup(self, *args: Any, **kwargs: Any) -> None:
+        del args, kwargs
+
+    async def shutdown(self, *args: Any, **kwargs: Any) -> None:
+        del args, kwargs
+
+    async def get_locale(self, event: TelegramObject, **kwargs: Any) -> str:
+        del kwargs
+        user = _event_user(event)
+        language_code = user.language_code if user is not None else None
+        return resolve_locale(language_code, self.default_locale)
+
+    async def set_locale(self, locale: str, **kwargs: Any) -> None:
+        # The locale comes from Telegram on every update, so nothing is stored.
+        del locale, kwargs
+
+
+def setup_i18n(dispatcher: Dispatcher, default_locale: str = "en") -> I18nMiddleware:
+    """Register Fluent localization and return the middleware for tests."""
+    core = FluentCompileCore(path=LOCALES_DIR, default_locale=default_locale)
+    # aiogram-i18n expects BaseManager; the structural type is compatible and
+    # keeping the manager standalone avoids inheriting unused persistence code.
+    manager: Any = TelegramLocaleManager(default_locale=default_locale)
+    middleware = I18nMiddleware(core=core, manager=manager, default_locale=default_locale)
+    middleware.setup(dispatcher)
+    return middleware

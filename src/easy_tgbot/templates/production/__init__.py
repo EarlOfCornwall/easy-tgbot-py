@@ -1,0 +1,1 @@
+"""Production template for advanced bot generation with PostgreSQL, Redis, and background workers."""

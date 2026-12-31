@@ -1,0 +1,43 @@
+"""Application settings loaded from environment variables and .env."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Runtime configuration.
+
+    Values are read from environment variables first and then from ``.env``.
+    The file is optional, which keeps tests and containers easy to configure.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    bot_token: SecretStr
+    default_locale: Literal["en", "ru"] = "{{ default_locale }}"
+    log_level: str = "INFO"
+
+    @field_validator("bot_token")
+    @classmethod
+    def _token_must_be_replaced(cls, value: SecretStr) -> SecretStr:
+        token = value.get_secret_value().strip()
+        if not token or token == "replace-me":
+            raise ValueError("Set BOT_TOKEN in .env to the token you received from @BotFather.")
+        return SecretStr(token)
+
+    @field_validator("log_level")
+    @classmethod
+    def _normalise_log_level(cls, value: str) -> str:
+        level = value.strip().upper()
+        if level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
+            raise ValueError("LOG_LEVEL must be DEBUG, INFO, WARNING, ERROR or CRITICAL.")
+        return level

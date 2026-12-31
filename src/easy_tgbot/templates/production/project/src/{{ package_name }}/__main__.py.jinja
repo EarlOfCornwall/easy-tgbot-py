@@ -1,0 +1,127 @@
+"""Start the bot with long polling: ``uv run {{ package_name }}``."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import signal
+import sys
+from contextlib import asynccontextmanager
+
+from aiogram import Bot, Dispatcher
+from aiogram.enums import ParseMode
+
+from {{ package_name }}.api import create_app
+from {{ package_name }}.bot import create_bot, create_dispatcher
+from {{ package_name }}.config import Settings
+from {{ package_name }}.database import init_db
+from {{ package_name }}.scheduler import start_scheduler, stop_scheduler
+from {{ package_name }}.utils import setup_logging
+
+
+@asynccontextmanager
+async def lifespan(settings: Settings):
+    """Application lifespan manager."""
+    # Initialize database
+    await init_db(settings)
+    
+    # Start scheduler if enabled
+    scheduler_task = None
+    if settings.enable_scheduler:
+        scheduler_task = asyncio.create_task(start_scheduler(settings))
+    
+    try:
+        yield
+    finally:
+        # Stop scheduler
+        if scheduler_task and not scheduler_task.done():
+            await stop_scheduler(scheduler_task.result())
+
+
+async def main() -> None:
+    """Main application entry point."""
+    # Load settings
+    settings = Settings()
+    
+    # Setup logging
+    setup_logging(settings)
+    logging.basicConfig(
+        level=settings.log_level,
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    )
+    
+    logger = logging.getLogger(__name__)
+    logger.info("Starting {{ package_name }}")
+    
+    # Create bot and dispatcher
+    bot = create_bot(settings)
+    dispatcher = create_dispatcher(settings)
+    
+    # Handle signals for graceful shutdown
+    def signal_handler():
+        logger.info("Received shutdown signal")
+        asyncio.create_task(dispatcher.stop_polling(bot))
+    
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
+    
+    try:
+        # Start polling
+        await dispatcher.start_polling(bot)
+    finally:
+        # Cleanup
+        await bot.session.close()
+        logger.info("Application shutdown complete")
+
+
+def run_bot() -> None:
+    """Run the bot synchronously."""
+    asyncio.run(main())
+
+
+def run_api() -> None:
+    """Run the API server."""
+    settings = Settings()
+    setup_logging(settings)
+    
+    app = create_app(settings)
+    
+    # This would normally use uvicorn.run
+    # For now, just print the app info
+    print(f"API server would start at http://localhost:8000")
+    print("Use 'uv run {{ package_name }} api' to start the API server")
+
+
+def run_worker() -> None:
+    """Run the background worker."""
+    settings = Settings()
+    setup_logging(settings)
+    
+    from {{ package_name }}.worker import run_worker_sync
+    run_worker_sync(settings)
+
+
+def run_scheduler() -> None:
+    """Run the background scheduler."""
+    settings = Settings()
+    setup_logging(settings)
+    
+    asyncio.run(start_scheduler(settings))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        command = sys.argv[1]
+        if command == "bot":
+            run_bot()
+        elif command == "api":
+            run_api()
+        elif command == "worker":
+            run_worker()
+        elif command == "scheduler":
+            run_scheduler()
+        else:
+            print("Usage: python __main__.py [bot|api|worker|scheduler]")
+    else:
+        # Default: run the bot
+        run_bot()

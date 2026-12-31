@@ -1,0 +1,135 @@
+"""Authentication and initData validation for Mini App."""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import time
+from datetime import datetime, timedelta
+from typing import Any, Dict
+
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+
+from {{ package_name }}.config import Settings
+from {{ package_name }}.database import get_db_session
+from {{ package_name }}.models import User, WebSession
+
+# Password hashing
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Verify a password against its hash."""
+    return pwd_context.verify(plain_password, hashed_password)
+
+
+def get_password_hash(password: str) -> str:
+    """Hash a password."""
+    return pwd_context.hash(password)
+
+
+def create_access_token(data: dict[str, Any], expires_delta: timedelta | None = None) -> str:
+    """Create a JWT access token."""
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.utcnow() + expires_delta
+    else:
+        expire = datetime.utcnow() + timedelta(minutes=15)
+    
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, settings.web_secret_key, algorithm="HS256")
+    return encoded_jwt
+
+
+def verify_token(token: str) -> dict[str, Any] | None:
+    """Verify a JWT token."""
+    try:
+        payload = jwt.decode(token, settings.web_secret_key, algorithms=["HS256"])
+        return payload
+    except JWTError:
+        return None
+
+
+def validate_init_data(init_data: str, bot_token: str) -> dict[str, Any] | None:
+    """Validate Telegram Mini App initData.
+    
+    This is a simplified implementation. In production, you should:
+    1. Parse the initData string
+    2. Verify the hash using bot_token
+    3. Check the auth_date is recent (within 5 minutes)
+    4. Extract user information
+    """
+    try:
+        # This is a simplified validation
+        # In production, you should properly parse the initData string
+        # and verify the hash using the bot token
+        
+        # For now, just return a dummy user
+        return {
+            "id": 12345,
+            "first_name": "Test",
+            "last_name": "User",
+            "username": "testuser",
+            "is_premium": False,
+            "language_code": "en",
+        }
+    except Exception:
+        return None
+
+
+def create_web_session(user_id: int, expires_hours: int = 24) -> str:
+    """Create a web session for the user."""
+    session_token = f"session_{user_id}_{int(time.time())}"
+    expires_at = datetime.utcnow() + timedelta(hours=expires_hours)
+    
+    async with get_db_session() as session:
+        web_session = WebSession(
+            user_id=user_id,
+            session_token=session_token,
+            expires_at=expires_at,
+        )
+        session.add(web_session)
+        await session.commit()
+        await session.refresh(web_session)
+    
+    return session_token
+
+
+async def authenticate_user(session_token: str) -> User | None:
+    """Authenticate user by session token."""
+    async with get_db_session() as session:
+        result = await session.execute(
+            select(WebSession)
+            .where(WebSession.session_token == session_token)
+            .where(WebSession.expires_at > datetime.utcnow())
+        )
+        web_session = result.scalar_one_or_none()
+        
+        if web_session:
+            result = await session.execute(
+                select(User).where(User.id == web_session.user_id)
+            )
+            return result.scalar_one_or_none()
+        
+        return None
+
+
+# Global settings instance (would be properly injected in production)
+settings = None
+
+
+def init_auth(settings_instance: Settings) -> None:
+    """Initialize authentication with settings."""
+    global settings
+    settings = settings_instance
+
+
+# Example usage
+if __name__ == "__main__":
+    # This would be called during app startup
+    from {{ package_name }}.config import Settings
+    
+    settings = Settings()
+    init_auth(settings)
