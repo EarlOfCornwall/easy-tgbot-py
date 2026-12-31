@@ -32,7 +32,7 @@ jobs:
         uv run mkdocs build --strict
     
     - name: Upload documentation artifacts
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: docs
         path: site/
@@ -53,7 +53,7 @@ jobs:
     
     steps:
     - name: Download documentation artifacts
-      uses: actions/download-artifact@v3
+      uses: actions/download-artifact@v4
       with:
         name: docs
         path: ./site
@@ -62,7 +62,7 @@ jobs:
       uses: actions/configure-pages@v3
     
     - name: Upload to GitHub Pages
-      uses: actions/upload-pages-artifact@v2
+      uses: actions/upload-pages-artifact@v3
       with:
         path: ./site
     
