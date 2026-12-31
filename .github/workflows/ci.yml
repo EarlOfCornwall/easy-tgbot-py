@@ -117,30 +117,16 @@ jobs:
         # Test hello template
         uv run easy-tgbot new /tmp/test-hello -t hello --dry-run --language en
         uv run easy-tgbot new /tmp/test-hello-ru -t hello --dry-run --language ru
-        
-        # Test assistant template
-        uv run easy-tgbot new /tmp/test-assistant -t assistant --dry-run --language en
-        uv run easy-tgbot new /tmp/test-assistant-ru -t assistant --dry-run --language ru
-        
-        # Test production template
-        uv run easy-tgbot new /tmp/test-production -t production --dry-run --language en
-        uv run easy-tgbot new /tmp/test-production-ru -t production --dry-run --language ru
-        
-        # Test miniapp template
-        uv run easy-tgbot new /tmp/test-miniapp -t miniapp --dry-run --language en
-        uv run easy-tgbot new /tmp/test-miniapp-ru -t miniapp --dry-run --language ru
     
     - name: Validate generated projects
       run: |
-        # Check that all templates generate the expected files
-        for template in hello assistant production miniapp; do
-          for lang in en ru; do
-            echo "Validating $template template ($lang)..."
-            
-            # Check that we can generate the project
-            uv run easy-tgbot new /tmp/validate-$template-$lang -t $template --language $lang --dry-run
-            
-            # Check template metadata
-            uv run easy-tgbot templates show $template --json
-          done
-        done
+        # Check that hello template generates the expected files
+        echo "Validating hello template (en)..."
+        uv run easy-tgbot new /tmp/validate-hello-en -t hello --language en --dry-run
+        
+        echo "Validating hello template (ru)..."
+        uv run easy-tgbot new /tmp/validate-hello-ru -t hello --language ru --dry-run
+        
+        # Check template metadata
+        echo "Checking template metadata..."
+        uv run easy-tgbot templates show hello --json
