@@ -141,6 +141,6 @@ jobs:
             uv run easy-tgbot new /tmp/validate-$template-$lang -t $template --language $lang --dry-run
             
             # Check template metadata
-            uv run easy-tgbot templates show $template --json | jq .
+            uv run easy-tgbot templates show $template --json
           done
         done
