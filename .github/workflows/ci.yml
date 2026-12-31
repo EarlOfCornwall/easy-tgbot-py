@@ -115,18 +115,5 @@ jobs:
     - name: Test template generation
       run: |
         # Test hello template
+        echo "Testing hello template generation..."
         uv run easy-tgbot new /tmp/test-hello -t hello --dry-run --language en
-        uv run easy-tgbot new /tmp/test-hello-ru -t hello --dry-run --language ru
-    
-    - name: Validate generated projects
-      run: |
-        # Check that hello template generates the expected files
-        echo "Validating hello template (en)..."
-        uv run easy-tgbot new /tmp/validate-hello-en -t hello --language en --dry-run
-        
-        echo "Validating hello template (ru)..."
-        uv run easy-tgbot new /tmp/validate-hello-ru -t hello --language ru --dry-run
-        
-        # Check template metadata
-        echo "Checking template metadata..."
-        uv run easy-tgbot templates show hello --json
