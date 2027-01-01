@@ -20,11 +20,13 @@ Create production-ready Telegram bots in seconds with easy-tgbot - a powerful Py
 ## Installation
 
 ### From PyPI (recommended)
+
 ```bash
 pip install easy-tgbot
 ```
 
 ### From source
+
 ```bash
 git clone https://github.com/EarlOfCornwall/easy-tgbot-py.git
 cd easy-tgbot-py
@@ -35,6 +37,7 @@ uv run pip install -e .
 ## Quick Start
 
 ### Using the CLI
+
 ```bash
 # Create a new bot with the hello template
 easy-tgbot new my-bot -t hello
@@ -53,6 +56,7 @@ uv run my_bot
 ```
 
 ### Using the TUI
+
 ```bash
 # Launch the interactive terminal interface
 easy-tgbot tui
@@ -61,25 +65,33 @@ easy-tgbot tui
 ## Templates
 
 ### Hello (Starter)
+
 A simple bot with basic commands and inline buttons.
+
 - Features: `/start`, `/help`, inline keyboard
 - Difficulty: Beginner
 - Runtime: Local
 
 ### Assistant (Intermediate)
+
 A bot with FSM (Finite State Machine), commands, and advanced interactions.
+
 - Features: FSM states, command handlers, inline keyboard
 - Difficulty: Intermediate
 - Runtime: Local
 
 ### Production (Advanced)
+
 A production-ready bot with PostgreSQL, Redis, background workers, and Docker.
+
 - Features: Database, background tasks, Docker deployment
 - Difficulty: Advanced
 - Runtime: Docker
 
 ### Mini App (Advanced)
+
 A bot with Telegram Mini App for note management.
+
 - Features: Mini App frontend, FastAPI backend, JWT auth
 - Difficulty: Advanced
 - Runtime: Docker
@@ -87,11 +99,13 @@ A bot with Telegram Mini App for note management.
 ## CLI Commands
 
 ### Create a New Project
+
 ```bash
 easy-tgbot new <destination> [OPTIONS]
 ```
 
 Options:
+
 - `-t, --template`: Template to use (hello, assistant, production, miniapp)
 - `-n, --name`: Project name
 - `--package`: Python package name
@@ -103,6 +117,7 @@ Options:
 - `--json`: Output results in JSON format
 
 ### Manage Templates
+
 ```bash
 # List available templates
 easy-tgbot templates list
@@ -112,6 +127,7 @@ easy-tgbot templates show <template-id>
 ```
 
 ### System Check
+
 ```bash
 # Check your environment
 easy-tgbot doctor
@@ -121,6 +137,7 @@ easy-tgbot doctor --json
 ```
 
 ### Launch TUI
+
 ```bash
 easy-tgbot tui
 ```
@@ -153,6 +170,7 @@ All generated projects include:
 ## Development
 
 ### Setting up the development environment
+
 ```bash
 # Clone the repository
 git clone https://github.com/EarlOfCornwall/easy-tgbot-py.git
@@ -169,6 +187,7 @@ uv run easy-tgbot --help
 ```
 
 ### Running tests
+
 ```bash
 # Run all tests
 uv run pytest
@@ -182,6 +201,7 @@ uv run pytest tests/test_tui.py
 ```
 
 ### Code quality
+
 ```bash
 # Linting
 uv run ruff check src/easy_tgbot
@@ -211,7 +231,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Support
 
-- 📖 [Documentation](https://earl-of-cornwall.github.io/easy-tgbot-py/)
+- 📖 [Documentation](https://earl.of.cornwall.github.io/easy-tgbot-py/)
 - 🐛 [Issues](https://github.com/EarlOfCornwall/easy-tgbot-py/issues)
 - 💬 [Discussions](https://github.com/EarlOfCornwall/easy-tgbot-py/discussions)
 
@@ -225,3 +245,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - Powered by [Textual](https://github.com/Textualize/textual) - for beautiful terminal user interfaces
 - CLI built with [Typer](https://github.com/tiangolo/typer) - great for building CLIs
 - Package management with [uv](https://github.com/astral-sh/uv) - extremely fast Python package and project manager
+

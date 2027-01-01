@@ -20,11 +20,13 @@
 ## Установка
 
 ### Из PyPI (рекомендуется)
+
 ```bash
 pip install easy-tgbot
 ```
 
 ### Из исходного кода
+
 ```bash
 git clone https://github.com/EarlOfCornwall/easy-tgbot-py.git
 cd easy-tgbot-py
@@ -35,6 +37,7 @@ uv run pip install -e .
 ## Быстрый старт
 
 ### Использование CLI
+
 ```bash
 # Создать нового бота с шаблоном hello
 easy-tgbot new my-bot -t hello
@@ -53,6 +56,7 @@ uv run my_bot
 ```
 
 ### Использование TUI
+
 ```bash
 # Запустить интерактивный терминальный интерфейс
 easy-tgbot tui
@@ -61,25 +65,33 @@ easy-tgbot tui
 ## Шаблоны
 
 ### Hello (Стартовый)
+
 Простой бот с базовыми командами и inline-кнопками.
+
 - Функции: `/start`, `/help`, inline-клавиатура
 - Сложность: Начальный
 - Среда: Локальная
 
 ### Assistant (Средний)
+
 Бот с FSM (конечным автоматом), командами и продвинутыми взаимодействиями.
+
 - Функции: Состояния FSM, обработчики команд, inline-клавиатура
 - Сложность: Средний
 - Среда: Локальная
 
 ### Production (Продвинутый)
+
 Готовый к продакшену бот с PostgreSQL, Redis, фоновыми задачами и Docker.
+
 - Функции: База данных, фоновые задачи, Docker-развертывание
 - Сложность: Продвинутый
 - Среда: Docker
 
 ### Mini App (Продвинутый)
+
 Бот с Telegram Mini App для управления заметками.
+
 - Функции: Mini App frontend, FastAPI backend, JWT аутентификация
 - Сложность: Продвинутый
 - Среда: Docker
@@ -87,11 +99,13 @@ easy-tgbot tui
 ## Команды CLI
 
 ### Создание нового проекта
+
 ```bash
 easy-tgbot new <destination> [OPTIONS]
 ```
 
 Опции:
+
 - `-t, --template`: Используемый шаблон (hello, assistant, production, miniapp)
 - `-n, --name`: Название проекта
 - `--package`: Имя Python-пакета
@@ -103,6 +117,7 @@ easy-tgbot new <destination> [OPTIONS]
 - `--json`: Вывести результаты в формате JSON
 
 ### Управление шаблонами
+
 ```bash
 # Список доступных шаблонов
 easy-tgbot templates list
@@ -112,6 +127,7 @@ easy-tgbot templates show <template-id>
 ```
 
 ### Проверка системы
+
 ```bash
 # Проверить окружение
 easy-tgbot doctor
@@ -121,6 +137,7 @@ easy-tgbot doctor --json
 ```
 
 ### Запуск TUI
+
 ```bash
 easy-tgbot tui
 ```
@@ -154,6 +171,7 @@ easy-tgbot new my-bot -t production \
 ## Разработка
 
 ### Настройка окружения разработки
+
 ```bash
 # Клонировать репозиторий
 git clone https://github.com/EarlOfCornwall/easy-tgbot-py.git
@@ -170,6 +188,7 @@ uv run easy-tgbot --help
 ```
 
 ### Запуск тестов
+
 ```bash
 # Запустить все тесты
 uv run pytest
@@ -183,6 +202,7 @@ uv run pytest tests/test_tui.py
 ```
 
 ### Качество кода
+
 ```bash
 # Линтинг
 uv run ruff check src/easy_tgbot
@@ -212,7 +232,7 @@ uv run ty check src/easy_tgbot
 
 ## Поддержка
 
-- 📖 [Документация](https://earl-of-cornwall.github.io/easy-tgbot-py/)
+- 📖 [Документация](https://earlofcornwall.github.io/easy-tgbot-py/)
 - 🐛 [Issues](https://github.com/EarlOfCornwall/easy-tgbot-py/issues)
 - 💬 [Обсуждения](https://github.com/EarlOfCornwall/easy-tgbot-py/discussions)
 
@@ -222,3 +242,4 @@ uv run ty check src/easy_tgbot
 - Работает на [Textual](https://github.com/Textualize/textual) - для создания красивых терминальных интерфейсов
 - CLI построен на [Typer](https://github.com/tiangolo/typer) - отлично подходит для создания CLI
 - Управление пакетами с помощью [uv](https://github.com/astral-sh/uv) - чрезвычайно быстрый менеджер Python-пакетов и проектов
+
