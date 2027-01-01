@@ -6,6 +6,9 @@ site_url: https://earl-of-cornwall.github.io/easy-tgbot-py/
 repo_name: EarlOfCornwall/easy-tgbot-py
 repo_url: https://github.com/EarlOfCornwall/easy-tgbot-py
 
+# Exclude root README.md to avoid conflict with index.md
+exclude_docs: README.md
+
 nav:
   - Home: index.md
   - Installation: installation.md
