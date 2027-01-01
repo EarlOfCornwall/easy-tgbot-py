@@ -16,6 +16,7 @@ nav:
   - Contributing: contributing.md
   - Changelog: changelog.md
   - Troubleshooting: troubleshooting.md
+  - License: license.md
 
 theme:
   name: material
