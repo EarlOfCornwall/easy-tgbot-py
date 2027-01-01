@@ -1,0 +1,2246 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Create production-ready Telegram bots in seconds">
+      
+      
+        <meta name="author" content="EarlOfCornwall">
+      
+      
+        <link rel="canonical" href="https://earl-of-cornwall.github.io/easy-tgbot-py/development/">
+      
+      
+        <link rel="prev" href="../templates/">
+      
+      
+        <link rel="next" href="../contributing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Template Development - easy-tgbot</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-XXXXXXXXXX"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","G-XXXXXXXXXX",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#template-development-guide" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="easy-tgbot" class="md-header__button md-logo" aria-label="easy-tgbot" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            easy-tgbot
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Template Development
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="blue"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/EarlOfCornwall/easy-tgbot-py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    EarlOfCornwall/easy-tgbot-py
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../cli/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../tui/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  TUI Guide
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../templates/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Templates
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Template Development
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../contributing/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../troubleshooting/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Troubleshooting
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../license/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  License
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="easy-tgbot" class="md-nav__button md-logo" aria-label="easy-tgbot" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    easy-tgbot
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/EarlOfCornwall/easy-tgbot-py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    EarlOfCornwall/easy-tgbot-py
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TUI Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../templates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Templates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Template Development
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Template Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Template Structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#template-manifest-templatetoml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Manifest (template.toml)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#template-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-a-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating a Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating a Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-create-template-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Create Template Directory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-create-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Create Manifest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-create-template-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Create Template Files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 3: Create Template Files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyprojecttomljinja" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pyproject.toml.jinja
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#src-package_name-botpyjinja" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        src/{{ package_name }}/bot.py.jinja
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-create-static-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Create Static Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-test-your-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Test Your Template
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#advanced-template-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Advanced Template Features
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Advanced Template Features">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conditional-rendering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conditional Rendering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loops
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#file-inclusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        File Inclusion
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom-filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Custom Filters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-generation-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-Generation Hooks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#best-practices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Best Practices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Best Practices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-keep-templates-simple" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Keep Templates Simple
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-follow-project-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Follow Project Structure
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-provide-good-defaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Provide Good Defaults
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-include-comprehensive-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Include Comprehensive Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-document-your-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Document Your Template
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-use-type-hints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Use Type Hints
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Testing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Template Testing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unit-testing-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit Testing Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration Testing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#publishing-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publishing Templates
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Publishing Templates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#local-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shared-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#template-repositories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Repositories
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#common-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#template-not-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Not Found
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#jinja2-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jinja2 Errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#missing-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing Variables
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#debugging-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Debugging Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Template Structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#template-manifest-templatetoml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Manifest (template.toml)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#template-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-a-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating a Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating a Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-create-template-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Create Template Directory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-create-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Create Manifest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-create-template-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Create Template Files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 3: Create Template Files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyprojecttomljinja" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pyproject.toml.jinja
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#src-package_name-botpyjinja" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        src/{{ package_name }}/bot.py.jinja
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-create-static-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Create Static Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-test-your-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Test Your Template
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#advanced-template-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Advanced Template Features
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Advanced Template Features">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conditional-rendering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conditional Rendering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loops
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#file-inclusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        File Inclusion
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom-filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Custom Filters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-generation-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-Generation Hooks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#best-practices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Best Practices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Best Practices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-keep-templates-simple" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Keep Templates Simple
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-follow-project-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Follow Project Structure
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-provide-good-defaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Provide Good Defaults
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-include-comprehensive-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Include Comprehensive Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-document-your-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Document Your Template
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-use-type-hints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Use Type Hints
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Testing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Template Testing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unit-testing-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit Testing Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration Testing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#publishing-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publishing Templates
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Publishing Templates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#local-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shared-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#template-repositories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Repositories
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#common-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#template-not-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Not Found
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#jinja2-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jinja2 Errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#missing-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing Variables
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#debugging-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Debugging Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="template-development-guide">Template Development Guide<a class="headerlink" href="#template-development-guide" title="Permanent link">&para;</a></h1>
+<p>This guide explains how to create custom templates for easy-tgbot. Templates are the foundation of easy-tgbot - they define the structure, code, and configuration of the bot projects that users generate.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p>A template is a collection of files and configuration that defines a complete bot project. When a user runs <code>easy-tgbot new my-bot -t my-template</code>, easy-tgbot:</p>
+<ol>
+<li>Loads the template manifest (<code>template.toml</code>)</li>
+<li>Renders all template files using Jinja2</li>
+<li>Writes the files to the destination directory</li>
+<li>Runs post-generation actions (git, install)</li>
+</ol>
+<h2 id="template-structure">Template Structure<a class="headerlink" href="#template-structure" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>my-template/
+├── template.toml          # Template manifest (required)
+└── project/              # Template files (required)
+    ├── file1.jinja       # Jinja2 template
+    ├── file2.jinja
+    ├── static/
+    │   └── file3         # Static file (no Jinja2 processing)
+    └── subdir/
+        └── file4.jinja
+</code></pre></div>
+<h3 id="template-manifest-templatetoml">Template Manifest (<code>template.toml</code>)<a class="headerlink" href="#template-manifest-templatetoml" title="Permanent link">&para;</a></h3>
+<p>The manifest defines the template metadata and options:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[template]</span>
+<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"my-template"</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"My Template"</span><span class="p">,</span><span class="w"> </span><span class="n">ru</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Мой Шаблон"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">tagline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"A custom template"</span><span class="p">,</span><span class="w"> </span><span class="n">ru</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Пользовательский шаблон"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">difficulty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"intermediate"</span>
+<span class="n">runtime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"local"</span>
+<span class="n">highlights</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"feature1"</span><span class="p">,</span><span class="w"> </span><span class="s2">"feature2"</span><span class="p">]</span>
+<span class="n">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"custom"</span><span class="p">,</span><span class="w"> </span><span class="s2">"example"</span><span class="p">]</span>
+
+<span class="k">[[template.options]]</span>
+<span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"feature_flag"</span>
+<span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"bool"</span>
+<span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Enable feature"</span><span class="p">,</span><span class="w"> </span><span class="n">ru</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Включить функцию"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">when_key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"advanced_mode"</span>
+<span class="n">when_equals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+
+<span class="k">[[template.options]]</span>
+<span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"database_type"</span>
+<span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"choice"</span>
+<span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Database type"</span><span class="p">,</span><span class="w"> </span><span class="n">ru</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Тип базы данных"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">choices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sqlite"</span><span class="p">,</span><span class="w"> </span><span class="s2">"postgresql"</span><span class="p">]</span>
+<span class="n">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"sqlite"</span>
+</code></pre></div>
+<h3 id="template-files">Template Files<a class="headerlink" href="#template-files" title="Permanent link">&para;</a></h3>
+<p>Template files use Jinja2 templating with these special variables:</p>
+<ul>
+<li><code>{{ package_name }}</code>: Python package name (snake_case)</li>
+<li><code>{{ project_name }}</code>: Human-readable project name</li>
+<li><code>{{ options.option_key }}</code>: Template option values</li>
+<li><code>{% raw %}{{ variable }}{% endraw %}</code>: Escape Jinja2 syntax</li>
+</ul>
+<h2 id="creating-a-template">Creating a Template<a class="headerlink" href="#creating-a-template" title="Permanent link">&para;</a></h2>
+<h3 id="step-1-create-template-directory">Step 1: Create Template Directory<a class="headerlink" href="#step-1-create-template-directory" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>src/easy_tgbot/templates/my-template/project
+</code></pre></div>
+<h3 id="step-2-create-manifest">Step 2: Create Manifest<a class="headerlink" href="#step-2-create-manifest" title="Permanent link">&para;</a></h3>
+<p>Create <code>src/easy_tgbot/templates/my-template/template.toml</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[template]</span>
+<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"my-template"</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"My Custom Template"</span><span class="p">,</span><span class="w"> </span><span class="n">ru</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Мой Пользовательский Шаблон"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">tagline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"A custom template example"</span><span class="p">,</span><span class="w"> </span><span class="n">ru</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Пример пользовательского шаблона"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">difficulty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"intermediate"</span>
+<span class="n">runtime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"local"</span>
+<span class="n">highlights</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"custom_feature"</span><span class="p">,</span><span class="w"> </span><span class="s2">"example_code"</span><span class="p">]</span>
+<span class="n">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"custom"</span><span class="p">,</span><span class="w"> </span><span class="s2">"example"</span><span class="p">]</span>
+
+<span class="k">[[template.options]]</span>
+<span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"include_tests"</span>
+<span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"bool"</span>
+<span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Include tests"</span><span class="p">,</span><span class="w"> </span><span class="n">ru</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Включить тесты"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+
+<span class="k">[[template.options]]</span>
+<span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"framework"</span>
+<span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"choice"</span>
+<span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"UI Framework"</span><span class="p">,</span><span class="w"> </span><span class="n">ru</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"UI Фреймворк"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">choices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"none"</span><span class="p">,</span><span class="w"> </span><span class="s2">"custom"</span><span class="p">]</span>
+<span class="n">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"none"</span>
+</code></pre></div>
+<h3 id="step-3-create-template-files">Step 3: Create Template Files<a class="headerlink" href="#step-3-create-template-files" title="Permanent link">&para;</a></h3>
+<p>Create your template files in the <code>project/</code> directory:</p>
+<h4 id="pyprojecttomljinja"><code>pyproject.toml.jinja</code><a class="headerlink" href="#pyprojecttomljinja" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">[build-system]</span>
+<span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling"</span><span class="p">]</span>
+<span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
+
+<span class="k">[project]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ package_name }}"</span>
+<span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.1.0"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ project_name }}"</span>
+<span class="n">requires-python</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;=3.12"</span>
+<span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"aiogram&gt;=3.0.0"</span><span class="p">,</span>
+<span class="p">{</span><span class="err">%</span><span class="w"> </span><span class="n">if</span><span class="w"> </span><span class="n">options</span><span class="p">.</span><span class="n">include_tests</span><span class="w"> </span><span class="err">%</span><span class="p">}</span>
+<span class="w">    </span><span class="s2">"pytest"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"pytest-asyncio"</span><span class="p">,</span>
+<span class="p">{</span><span class="err">%</span><span class="w"> </span><span class="n">endif</span><span class="w"> </span><span class="err">%</span><span class="p">}</span>
+<span class="p">]</span>
+
+<span class="k">[project.scripts]</span>
+<span class="err">{{</span><span class="w"> </span><span class="n">package_name</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ package_name }}.__main__:main"</span>
+</code></pre></div>
+<h4 id="src-package_name-botpyjinja"><code>src/{{ package_name }}/bot.py.jinja</code><a class="headerlink" href="#src-package_name-botpyjinja" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">aiogram</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bot</span><span class="p">,</span> <span class="n">Dispatcher</span><span class="p">,</span> <span class="n">types</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aiogram.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aiogram.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Message</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aiogram.utils.keyboard</span><span class="w"> </span><span class="kn">import</span> <span class="n">InlineKeyboardBuilder</span>
+
+<span class="p">{</span><span class="o">%</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">framework</span> <span class="o">==</span> <span class="s2">"custom"</span> <span class="o">%</span><span class="p">}</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.custom_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">CustomFramework</span>
+<span class="p">{</span><span class="o">%</span> <span class="n">endif</span> <span class="o">%</span><span class="p">}</span>
+
+<span class="n">bot</span> <span class="o">=</span> <span class="n">Bot</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="s2">"BOT_TOKEN"</span><span class="p">,</span> <span class="n">parse_mode</span><span class="o">=</span><span class="s2">"HTML"</span><span class="p">)</span>
+<span class="n">dp</span> <span class="o">=</span> <span class="n">Dispatcher</span><span class="p">()</span>
+
+<span class="nd">@dp</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="n">Command</span><span class="p">(</span><span class="s2">"start"</span><span class="p">))</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">cmd_start</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="n">Message</span><span class="p">):</span>
+    <span class="n">builder</span> <span class="o">=</span> <span class="n">InlineKeyboardBuilder</span><span class="p">()</span>
+    <span class="n">builder</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">types</span><span class="o">.</span><span class="n">InlineKeyboardButton</span><span class="p">(</span>
+        <span class="n">text</span><span class="o">=</span><span class="s2">"📚 Help"</span><span class="p">,</span>
+        <span class="n">callback_data</span><span class="o">=</span><span class="s2">"help"</span>
+    <span class="p">))</span>
+
+    <span class="k">await</span> <span class="n">message</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Hello! I'm &lt;b&gt;</span><span class="si">{</span><span class="n">project_name</span><span class="si">}</span><span class="s2">&lt;/b&gt;! 🤖"</span><span class="p">,</span>
+        <span class="n">reply_markup</span><span class="o">=</span><span class="n">builder</span><span class="o">.</span><span class="n">as_markup</span><span class="p">()</span>
+    <span class="p">)</span>
+
+<span class="p">{</span><span class="o">%</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">include_tests</span> <span class="o">%</span><span class="p">}</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_test_message</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">Message</span><span class="p">(</span>
+        <span class="n">chat_id</span><span class="o">=</span><span class="mi">123</span><span class="p">,</span>
+        <span class="n">from_user</span><span class="o">=</span><span class="n">types</span><span class="o">.</span><span class="n">User</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">123</span><span class="p">,</span> <span class="n">is_bot</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">first_name</span><span class="o">=</span><span class="s2">"Test"</span><span class="p">),</span>
+        <span class="n">text</span><span class="o">=</span><span class="s2">"test"</span>
+    <span class="p">)</span>
+<span class="p">{</span><span class="o">%</span> <span class="n">endif</span> <span class="o">%</span><span class="p">}</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+        <span class="k">await</span> <span class="n">dp</span><span class="o">.</span><span class="n">start_polling</span><span class="p">(</span><span class="n">bot</span><span class="p">)</span>
+
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div>
+<h3 id="step-4-create-static-files">Step 4: Create Static Files<a class="headerlink" href="#step-4-create-static-files" title="Permanent link">&para;</a></h3>
+<p>For files that shouldn't be processed by Jinja2, place them in a <code>static/</code> directory:</p>
+<div class="highlight"><pre><span></span><code>my-template/
+└── project/
+    └── static/
+        └── LICENSE
+</code></pre></div>
+<h3 id="step-5-test-your-template">Step 5: Test Your Template<a class="headerlink" href="#step-5-test-your-template" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Test dry-run</span>
+uv<span class="w"> </span>run<span class="w"> </span>easy-tgbot<span class="w"> </span>new<span class="w"> </span>/tmp/test-my-template<span class="w"> </span>-t<span class="w"> </span>my-template<span class="w"> </span>--dry-run
+
+<span class="c1"># Generate a real project</span>
+uv<span class="w"> </span>run<span class="w"> </span>easy-tgbot<span class="w"> </span>new<span class="w"> </span>/tmp/test-my-template<span class="w"> </span>-t<span class="w"> </span>my-template
+
+<span class="c1"># Test the generated project</span>
+<span class="nb">cd</span><span class="w"> </span>/tmp/test-my-template
+uv<span class="w"> </span>sync<span class="w"> </span>--locked
+uv<span class="w"> </span>run<span class="w"> </span>my-template
+</code></pre></div>
+<h2 id="advanced-template-features">Advanced Template Features<a class="headerlink" href="#advanced-template-features" title="Permanent link">&para;</a></h2>
+<h3 id="conditional-rendering">Conditional Rendering<a class="headerlink" href="#conditional-rendering" title="Permanent link">&para;</a></h3>
+<p>Use Jinja2 conditionals to include/exclude code:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">{%</span> <span class="k">if</span> <span class="nv">options.include_tests</span> <span class="cp">%}</span>
+<span class="x"># Test code here</span>
+<span class="x">def test_example():</span>
+<span class="x">    assert True</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+</code></pre></div>
+<h3 id="loops">Loops<a class="headerlink" href="#loops" title="Permanent link">&para;</a></h3>
+<p>Generate multiple similar files:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">{%</span> <span class="k">for</span> <span class="nv">feature</span> <span class="k">in</span> <span class="o">[</span><span class="s2">"auth"</span><span class="o">,</span> <span class="s2">"notifications"</span><span class="o">,</span> <span class="s2">"analytics"</span><span class="o">]</span> <span class="cp">%}</span>
+<span class="x">src/</span><span class="cp">{{</span> <span class="nv">package_name</span> <span class="cp">}}</span><span class="x">/</span><span class="cp">{{</span> <span class="nv">feature</span> <span class="cp">}}</span><span class="x">.py:</span>
+<span class="x">    def </span><span class="cp">{{</span> <span class="nv">feature</span> <span class="cp">}}</span><span class="x">_feature():</span>
+<span class="x">        return f"</span><span class="cp">{{</span> <span class="nv">feature</span> <span class="cp">}}</span><span class="x"> is enabled"</span>
+<span class="cp">{%</span> <span class="k">endfor</span> <span class="cp">%}</span>
+</code></pre></div>
+<h3 id="file-inclusion">File Inclusion<a class="headerlink" href="#file-inclusion" title="Permanent link">&para;</a></h3>
+<p>Include common content from other files:</p>
+<div class="highlight"><pre><span></span><code><span class="x"># Include common header</span>
+<span class="cp">{%</span> <span class="k">include</span> <span class="s2">"common/header.jinja"</span> <span class="cp">%}</span>
+
+<span class="x"># Template-specific content</span>
+<span class="x">def custom_function():</span>
+<span class="x">    pass</span>
+
+<span class="x"># Include common footer</span>
+<span class="cp">{%</span> <span class="k">include</span> <span class="s2">"common/footer.jinja"</span> <span class="cp">%}</span>
+</code></pre></div>
+<h3 id="custom-filters">Custom Filters<a class="headerlink" href="#custom-filters" title="Permanent link">&para;</a></h3>
+<p>Create custom Jinja2 filters for common operations:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># In your template's __init__.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">jinja2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Environment</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">to_snake_case</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
+
+<span class="n">env</span> <span class="o">=</span> <span class="n">Environment</span><span class="p">()</span>
+<span class="n">env</span><span class="o">.</span><span class="n">filters</span><span class="p">[</span><span class="s2">"snake_case"</span><span class="p">]</span> <span class="o">=</span> <span class="n">to_snake_case</span>
+</code></pre></div>
+<h3 id="post-generation-hooks">Post-Generation Hooks<a class="headerlink" href="#post-generation-hooks" title="Permanent link">&para;</a></h3>
+<p>Template can define custom actions after generation:</p>
+<div class="highlight"><pre><span></span><code><span class="x"># In template.toml</span>
+<span class="x">[template]</span>
+<span class="x">hooks = ["post_gen_hook"]</span>
+
+<span class="x"># In project/hooks.py.jinja</span>
+<span class="x">def post_gen_hook():</span>
+<span class="x">    # Custom post-generation logic</span>
+<span class="x">    print("Post-generation hook executed!")</span>
+</code></pre></div>
+<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h3 id="1-keep-templates-simple">1. Keep Templates Simple<a class="headerlink" href="#1-keep-templates-simple" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Focus on one specific use case</li>
+<li>Avoid overly complex logic</li>
+<li>Use clear, readable templates</li>
+</ul>
+<h3 id="2-follow-project-structure">2. Follow Project Structure<a class="headerlink" href="#2-follow-project-structure" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Maintain consistent file organization</li>
+<li>Use descriptive names</li>
+<li>Group related functionality together</li>
+</ul>
+<h3 id="3-provide-good-defaults">3. Provide Good Defaults<a class="headerlink" href="#3-provide-good-defaults" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Sensible default values for options</li>
+<li>Clear documentation of available options</li>
+<li>Helpful comments in generated code</li>
+</ul>
+<h3 id="4-include-comprehensive-tests">4. Include Comprehensive Tests<a class="headerlink" href="#4-include-comprehensive-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Unit tests for core functionality</li>
+<li>Integration tests for bot features</li>
+<li>Test configuration files</li>
+</ul>
+<h3 id="5-document-your-template">5. Document Your Template<a class="headerlink" href="#5-document-your-template" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Create a README.md for the template</li>
+<li>Include usage examples</li>
+<li>Document available options</li>
+</ul>
+<h3 id="6-use-type-hints">6. Use Type Hints<a class="headerlink" href="#6-use-type-hints" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Add type hints to all generated code</li>
+<li>Use modern Python features</li>
+<li>Follow PEP 8 style guidelines</li>
+</ul>
+<h2 id="template-testing">Template Testing<a class="headerlink" href="#template-testing" title="Permanent link">&para;</a></h2>
+<h3 id="unit-testing-templates">Unit Testing Templates<a class="headerlink" href="#unit-testing-templates" title="Permanent link">&para;</a></h3>
+<p>Create tests for your template:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># tests/test_my_template.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">easy_tgbot.core.generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_project</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">easy_tgbot.core.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProjectRequest</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_my_template_generation</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">temp_dir</span><span class="p">:</span>
+        <span class="n">request</span> <span class="o">=</span> <span class="n">ProjectRequest</span><span class="p">(</span>
+            <span class="n">template</span><span class="o">=</span><span class="s2">"my-template"</span><span class="p">,</span>
+            <span class="n">destination</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">),</span>
+            <span class="n">project_name</span><span class="o">=</span><span class="s2">"Test Bot"</span><span class="p">,</span>
+            <span class="n">package_name</span><span class="o">=</span><span class="s2">"test_bot"</span><span class="p">,</span>
+            <span class="n">language</span><span class="o">=</span><span class="s2">"en"</span><span class="p">,</span>
+            <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"include_tests"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
+            <span class="n">git</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">install</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">dry_run</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="n">create_project</span><span class="p">(</span><span class="o">**</span><span class="n">request</span><span class="o">.</span><span class="n">model_dump</span><span class="p">())</span>
+        <span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">ok</span>
+        <span class="k">assert</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"src"</span> <span class="o">/</span> <span class="s2">"test_bot"</span> <span class="o">/</span> <span class="s2">"bot.py"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
+</code></pre></div>
+<h3 id="integration-testing">Integration Testing<a class="headerlink" href="#integration-testing" title="Permanent link">&para;</a></h3>
+<p>Test the generated project:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_generated_bot</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">temp_dir</span><span class="p">:</span>
+        <span class="c1"># Generate project</span>
+        <span class="n">request</span> <span class="o">=</span> <span class="n">ProjectRequest</span><span class="p">(</span>
+            <span class="n">template</span><span class="o">=</span><span class="s2">"my-template"</span><span class="p">,</span>
+            <span class="n">destination</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">),</span>
+            <span class="n">project_name</span><span class="o">=</span><span class="s2">"Test Bot"</span><span class="p">,</span>
+            <span class="n">package_name</span><span class="o">=</span><span class="s2">"test_bot"</span><span class="p">,</span>
+            <span class="n">language</span><span class="o">=</span><span class="s2">"en"</span><span class="p">,</span>
+            <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"include_tests"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
+            <span class="n">git</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">install</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">dry_run</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="n">create_project</span><span class="p">(</span><span class="o">**</span><span class="n">request</span><span class="o">.</span><span class="n">model_dump</span><span class="p">())</span>
+        <span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">ok</span>
+
+        <span class="c1"># Test generated code</span>
+        <span class="n">bot_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"src"</span> <span class="o">/</span> <span class="s2">"test_bot"</span> <span class="o">/</span> <span class="s2">"bot.py"</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="n">bot_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="s2">"def cmd_start"</span> <span class="ow">in</span> <span class="n">content</span>
+        <span class="k">assert</span> <span class="s2">"async def main"</span> <span class="ow">in</span> <span class="n">content</span>
+</code></pre></div>
+<h2 id="publishing-templates">Publishing Templates<a class="headerlink" href="#publishing-templates" title="Permanent link">&para;</a></h2>
+<h3 id="local-templates">Local Templates<a class="headerlink" href="#local-templates" title="Permanent link">&para;</a></h3>
+<p>Place templates in <code>src/easy_tgbot/templates/</code> to use them locally.</p>
+<h3 id="shared-templates">Shared Templates<a class="headerlink" href="#shared-templates" title="Permanent link">&para;</a></h3>
+<p>To share templates with others:</p>
+<ol>
+<li>Create a separate repository for your template</li>
+<li>Document the template structure and options</li>
+<li>Provide installation instructions</li>
+</ol>
+<h3 id="template-repositories">Template Repositories<a class="headerlink" href="#template-repositories" title="Permanent link">&para;</a></h3>
+<p>Consider creating a template marketplace or collection:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Example: Template collection repository</span>
+easy-tgbot-templates/
+├──<span class="w"> </span>my-template/
+│<span class="w">   </span>├──<span class="w"> </span>template.toml
+│<span class="w">   </span>└──<span class="w"> </span>project/
+├──<span class="w"> </span>another-template/
+│<span class="w">   </span>├──<span class="w"> </span>template.toml
+│<span class="w">   </span>└──<span class="w"> </span>project/
+└──<span class="w"> </span>README.md
+</code></pre></div>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<h3 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h3>
+<h4 id="template-not-found">Template Not Found<a class="headerlink" href="#template-not-found" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="c1"># Check template ID</span>
+ls<span class="w"> </span>src/easy_tgbot/templates/
+
+<span class="c1"># Verify template.toml syntax</span>
+tomli-cli<span class="w"> </span>validate<span class="w"> </span>src/easy_tgbot/templates/my-template/template.toml
+</code></pre></div>
+<h4 id="jinja2-errors">Jinja2 Errors<a class="headerlink" href="#jinja2-errors" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="c1"># Check template syntax</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<span class="s2">from jinja2 import Environment, FileSystemLoader</span>
+<span class="s2">env = Environment(loader=FileSystemLoader('src/easy_tgbot/templates/my-template/project'))</span>
+<span class="s2">template = env.get_template('bot.py.jinja')</span>
+<span class="s2">print(template.render())</span>
+<span class="s2">"</span>
+</code></pre></div>
+<h4 id="missing-variables">Missing Variables<a class="headerlink" href="#missing-variables" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="c1"># Check available variables</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"Available variables: {{ package_name }}, {{ project_name }}, {{ options.* }}"</span>
+</code></pre></div>
+<h3 id="debugging-templates">Debugging Templates<a class="headerlink" href="#debugging-templates" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Use <code>--dry-run</code> to see what would be generated</li>
+<li>Check rendered templates with verbose output</li>
+<li>Validate template manifest syntax</li>
+<li>Test with minimal options first</li>
+</ol>
+<h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Explore the <a href="../templates/">existing templates</a></li>
+<li>Learn about <a href="../cli/">CLI usage</a></li>
+<li>Try the <a href="../tui/">TUI interface</a></li>
+<li>Contribute to the project <a href="../contributing/">contribution guide</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/EarlOfCornwall" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/extra.js"></script>
+      
+    
+  </body>
+</html>

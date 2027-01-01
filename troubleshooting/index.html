@@ -1,0 +1,2370 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Create production-ready Telegram bots in seconds">
+      
+      
+        <meta name="author" content="EarlOfCornwall">
+      
+      
+        <link rel="canonical" href="https://earl-of-cornwall.github.io/easy-tgbot-py/troubleshooting/">
+      
+      
+        <link rel="prev" href="../changelog/">
+      
+      
+        <link rel="next" href="../license/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Troubleshooting - easy-tgbot</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-XXXXXXXXXX"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","G-XXXXXXXXXX",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#troubleshooting-guide" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="easy-tgbot" class="md-header__button md-logo" aria-label="easy-tgbot" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            easy-tgbot
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Troubleshooting
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="blue"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/EarlOfCornwall/easy-tgbot-py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    EarlOfCornwall/easy-tgbot-py
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../cli/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../tui/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  TUI Guide
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../templates/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Templates
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../development/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Template Development
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../contributing/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Troubleshooting
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../license/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  License
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="easy-tgbot" class="md-nav__button md-logo" aria-label="easy-tgbot" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    easy-tgbot
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/EarlOfCornwall/easy-tgbot-py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    EarlOfCornwall/easy-tgbot-py
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TUI Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../templates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Templates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Template Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#installation-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installation Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Installation Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python-version-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python Version Error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#permission-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Permission Errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uv-installation-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        uv Installation Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CLI Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#template-not-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Not Found
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#destination-directory-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Destination Directory Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#invalid-package-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invalid Package Name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#git-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Git Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tui-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TUI Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TUI Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tui-wont-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TUI Won't Start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#keyboard-navigation-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keyboard Navigation Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Template Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hello-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hello Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hello Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bot-not-responding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bot Not Responding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inline-buttons-not-working" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inline Buttons Not Working
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assistant-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assistant Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Assistant Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fsm-not-working" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FSM Not Working
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#production-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Production Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#database-connection-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Connection Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#redis-connection-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Redis Connection Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mini-app-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mini App Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Mini App Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mini-app-not-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mini App Not Loading
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authentication-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependency-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependency Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dependency Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#uv-sync-problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        uv Sync Problems
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#missing-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing Dependencies
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#performance-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Performance Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#slow-template-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Slow Template Generation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#high-memory-usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        High Memory Usage
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-error-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Error Messages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Error Messages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#invalidprojecterrorfield-code-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "InvalidProjectError(field, code, message)"
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#templateloaderror" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "TemplateLoadError"
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generationerror" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "GenerationError"
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#getting-help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting Help
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Getting Help">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#check-your-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check Your Environment
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#debug-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Debug Mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#community-support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Community Support
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creating-a-good-bug-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating a Good Bug Report
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prevention-tips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prevention Tips
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prevention Tips">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regular-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regular Updates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#backup-important-projects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup Important Projects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-before-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test Before Production
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#monitor-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitor Dependencies
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#installation-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installation Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Installation Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python-version-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python Version Error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#permission-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Permission Errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uv-installation-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        uv Installation Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CLI Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#template-not-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Not Found
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#destination-directory-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Destination Directory Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#invalid-package-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invalid Package Name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#git-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Git Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tui-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TUI Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TUI Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tui-wont-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TUI Won't Start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#keyboard-navigation-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keyboard Navigation Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Template Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hello-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hello Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hello Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bot-not-responding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bot Not Responding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inline-buttons-not-working" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inline Buttons Not Working
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assistant-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assistant Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Assistant Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fsm-not-working" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FSM Not Working
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#production-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Production Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#database-connection-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Connection Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#redis-connection-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Redis Connection Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mini-app-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mini App Template
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Mini App Template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mini-app-not-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mini App Not Loading
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authentication-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependency-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependency Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dependency Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#uv-sync-problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        uv Sync Problems
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#missing-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing Dependencies
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#performance-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance Issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Performance Issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#slow-template-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Slow Template Generation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#high-memory-usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        High Memory Usage
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-error-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Error Messages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Error Messages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#invalidprojecterrorfield-code-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "InvalidProjectError(field, code, message)"
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#templateloaderror" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "TemplateLoadError"
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generationerror" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "GenerationError"
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#getting-help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting Help
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Getting Help">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#check-your-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check Your Environment
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#debug-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Debug Mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#community-support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Community Support
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creating-a-good-bug-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating a Good Bug Report
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prevention-tips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prevention Tips
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prevention Tips">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regular-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regular Updates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#backup-important-projects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup Important Projects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-before-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test Before Production
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#monitor-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitor Dependencies
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="troubleshooting-guide">Troubleshooting Guide<a class="headerlink" href="#troubleshooting-guide" title="Permanent link">&para;</a></h1>
+<p>This guide provides solutions to common issues you might encounter when using easy-tgbot.</p>
+<h2 id="installation-issues">Installation Issues<a class="headerlink" href="#installation-issues" title="Permanent link">&para;</a></h2>
+<h3 id="python-version-error">Python Version Error<a class="headerlink" href="#python-version-error" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>easy-tgbot requires Python 3.12 or newer</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Check your Python version</span>
+python<span class="w"> </span>--version
+<span class="c1"># or</span>
+python3<span class="w"> </span>--version
+
+<span class="c1"># If using Python &lt; 3.12, upgrade or use a Python version manager</span>
+<span class="c1"># Using pyenv:</span>
+pyenv<span class="w"> </span>install<span class="w"> </span><span class="m">3</span>.14.0
+pyenv<span class="w"> </span>global<span class="w"> </span><span class="m">3</span>.14.0
+</code></pre></div></p>
+<h3 id="permission-errors">Permission Errors<a class="headerlink" href="#permission-errors" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>Permission denied</code> when installing</p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Install for the current user only</span>
+pip<span class="w"> </span>install<span class="w"> </span>--user<span class="w"> </span>easy-tgbot
+
+<span class="c1"># Or use a virtual environment</span>
+python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>venv
+<span class="nb">source</span><span class="w"> </span>venv/bin/activate<span class="w">  </span><span class="c1"># On Windows: venv\Scripts\activate</span>
+pip<span class="w"> </span>install<span class="w"> </span>easy-tgbot
+</code></pre></div></p>
+<h3 id="uv-installation-issues">uv Installation Issues<a class="headerlink" href="#uv-installation-issues" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>uv command not found</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Download and install manually</span>
+curl<span class="w"> </span>-LsSf<span class="w"> </span>https://astral.sh/uv/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+
+<span class="c1"># Add to your PATH</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.cargo/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+
+<span class="c1"># Verify installation</span>
+uv<span class="w"> </span>--version
+</code></pre></div></p>
+<h2 id="cli-issues">CLI Issues<a class="headerlink" href="#cli-issues" title="Permanent link">&para;</a></h2>
+<h3 id="template-not-found">Template Not Found<a class="headerlink" href="#template-not-found" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>Template 'unknown' not found</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># List available templates</span>
+easy-tgbot<span class="w"> </span>templates<span class="w"> </span>list
+
+<span class="c1"># Check template ID</span>
+easy-tgbot<span class="w"> </span>templates<span class="w"> </span>show<span class="w"> </span>hello
+
+<span class="c1"># Verify template name spelling</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>my-bot<span class="w"> </span>-t<span class="w"> </span>hello<span class="w">  </span><span class="c1"># Correct</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>my-bot<span class="w"> </span>-t<span class="w"> </span>helo<span class="w">  </span><span class="c1"># Wrong</span>
+</code></pre></div></p>
+<h3 id="destination-directory-issues">Destination Directory Issues<a class="headerlink" href="#destination-directory-issues" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>Destination already exists and is not empty</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Choose an empty directory</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>/path/to/empty/dir<span class="w"> </span>-t<span class="w"> </span>hello
+
+<span class="c1"># Or remove existing directory</span>
+rm<span class="w"> </span>-rf<span class="w"> </span>/path/to/existing/dir
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>/path/to/existing/dir<span class="w"> </span>-t<span class="w"> </span>hello
+</code></pre></div></p>
+<h3 id="invalid-package-name">Invalid Package Name<a class="headerlink" href="#invalid-package-name" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>Package name 'invalid-name' is invalid</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Use snake_case for package names</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>my-bot<span class="w"> </span>-t<span class="w"> </span>hello<span class="w"> </span>--package<span class="w"> </span>my_bot
+
+<span class="c1"># Valid package names:</span>
+<span class="c1"># my_bot</span>
+<span class="c1"># telegram_bot</span>
+<span class="c1"># awesome_bot</span>
+
+<span class="c1"># Invalid package names:</span>
+<span class="c1"># my-bot      (hyphens)</span>
+<span class="c1"># myBot       (camelCase)</span>
+<span class="c1"># 123bot     (starts with number)</span>
+</code></pre></div></p>
+<h3 id="git-issues">Git Issues<a class="headerlink" href="#git-issues" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>Git operation failed</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Check if Git is installed</span>
+git<span class="w"> </span>--version
+
+<span class="c1"># Configure Git user</span>
+git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.name<span class="w"> </span><span class="s2">"Your Name"</span>
+git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.email<span class="w"> </span><span class="s2">"your.email@example.com"</span>
+
+<span class="c1"># Disable Git initialization</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>my-bot<span class="w"> </span>-t<span class="w"> </span>hello<span class="w"> </span>--no-git
+</code></pre></div></p>
+<h2 id="tui-issues">TUI Issues<a class="headerlink" href="#tui-issues" title="Permanent link">&para;</a></h2>
+<h3 id="tui-wont-start">TUI Won't Start<a class="headerlink" href="#tui-wont-start" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>TUI requires a terminal (TTY)</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Ensure you're in a terminal</span>
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$TERM</span><span class="w">  </span><span class="c1"># Should return something like "xterm-256color"</span>
+
+<span class="c1"># Try starting with explicit terminal</span>
+easy-tgbot<span class="w"> </span>tui
+
+<span class="c1"># Use mouse instead of keyboard</span>
+</code></pre></div></p>
+<h3 id="keyboard-navigation-issues">Keyboard Navigation Issues<a class="headerlink" href="#keyboard-navigation-issues" title="Permanent link">&para;</a></h3>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Try using mouse instead</span>
+<span class="c1"># Or check terminal compatibility</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">TERM</span><span class="o">=</span>xterm-256color
+easy-tgbot<span class="w"> </span>tui
+</code></pre></div></p>
+<h2 id="template-issues">Template Issues<a class="headerlink" href="#template-issues" title="Permanent link">&para;</a></h2>
+<h3 id="hello-template">Hello Template<a class="headerlink" href="#hello-template" title="Permanent link">&para;</a></h3>
+<h4 id="bot-not-responding">Bot Not Responding<a class="headerlink" href="#bot-not-responding" title="Permanent link">&para;</a></h4>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Check bot token</span>
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$BOT_TOKEN</span>
+
+<span class="c1"># Test bot manually</span>
+uv<span class="w"> </span>run<span class="w"> </span>my_bot
+
+<span class="c1"># Check logs</span>
+python<span class="w"> </span>-m<span class="w"> </span>my_bot
+</code></pre></div></p>
+<h4 id="inline-buttons-not-working">Inline Buttons Not Working<a class="headerlink" href="#inline-buttons-not-working" title="Permanent link">&para;</a></h4>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Check button handlers</span>
+cat<span class="w"> </span>src/my_bot/handlers.py
+
+<span class="c1"># Verify button callback data</span>
+<span class="c1"># Should match handler registration</span>
+</code></pre></div></p>
+<h3 id="assistant-template">Assistant Template<a class="headerlink" href="#assistant-template" title="Permanent link">&para;</a></h3>
+<h4 id="fsm-not-working">FSM Not Working<a class="headerlink" href="#fsm-not-working" title="Permanent link">&para;</a></h4>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Check state definitions</span>
+cat<span class="w"> </span>src/my_bot/states.py
+
+<span class="c1"># Verify state handlers</span>
+cat<span class="w"> </span>src/my_bot/handlers.py
+
+<span class="c1"># Test state transitions manually</span>
+</code></pre></div></p>
+<h3 id="production-template">Production Template<a class="headerlink" href="#production-template" title="Permanent link">&para;</a></h3>
+<h4 id="database-connection-issues">Database Connection Issues<a class="headerlink" href="#database-connection-issues" title="Permanent link">&para;</a></h4>
+<p><strong>Error</strong>: <code>Can't connect to PostgreSQL</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Check database configuration</span>
+cat<span class="w"> </span>.env
+
+<span class="c1"># Test database connection</span>
+docker-compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>postgres<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>user<span class="w"> </span>-d<span class="w"> </span>db
+
+<span class="c1"># Check logs</span>
+docker-compose<span class="w"> </span>logs<span class="w"> </span>bot
+</code></pre></div></p>
+<h4 id="redis-connection-issues">Redis Connection Issues<a class="headerlink" href="#redis-connection-issues" title="Permanent link">&para;</a></h4>
+<p><strong>Error</strong>: <code>Redis connection failed</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Check Redis configuration</span>
+cat<span class="w"> </span>.env<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>REDIS
+
+<span class="c1"># Test Redis connection</span>
+docker-compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>redis<span class="w"> </span>redis-cli<span class="w"> </span>ping
+
+<span class="c1"># Check logs</span>
+docker-compose<span class="w"> </span>logs<span class="w"> </span>bot
+</code></pre></div></p>
+<h3 id="mini-app-template">Mini App Template<a class="headerlink" href="#mini-app-template" title="Permanent link">&para;</a></h3>
+<h4 id="mini-app-not-loading">Mini App Not Loading<a class="headerlink" href="#mini-app-not-loading" title="Permanent link">&para;</a></h4>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Check bot configuration</span>
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$BOT_TOKEN</span>
+
+<span class="c1"># Verify Mini App URL in bot settings</span>
+<span class="c1"># Check web server logs</span>
+docker-compose<span class="w"> </span>logs<span class="w"> </span>web
+</code></pre></div></p>
+<h4 id="authentication-issues">Authentication Issues<a class="headerlink" href="#authentication-issues" title="Permanent link">&para;</a></h4>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Check JWT configuration</span>
+cat<span class="w"> </span>.env<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>JWT
+
+<span class="c1"># Verify token generation</span>
+<span class="c1"># Check auth.py for proper token handling</span>
+</code></pre></div></p>
+<h2 id="dependency-issues">Dependency Issues<a class="headerlink" href="#dependency-issues" title="Permanent link">&para;</a></h2>
+<h3 id="uv-sync-problems">uv Sync Problems<a class="headerlink" href="#uv-sync-problems" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>Failed to resolve dependencies</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Update uv</span>
+curl<span class="w"> </span>-LsSf<span class="w"> </span>https://astral.sh/uv/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+
+<span class="c1"># Clear uv cache</span>
+uv<span class="w"> </span>cache<span class="w"> </span>clean
+
+<span class="c1"># Try again</span>
+uv<span class="w"> </span>sync<span class="w"> </span>--locked
+</code></pre></div></p>
+<h3 id="missing-dependencies">Missing Dependencies<a class="headerlink" href="#missing-dependencies" title="Permanent link">&para;</a></h3>
+<p><strong>Error</strong>: <code>ModuleNotFoundError</code></p>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Reinstall dependencies</span>
+uv<span class="w"> </span>sync<span class="w"> </span>--frozen
+
+<span class="c1"># Or reinstall package</span>
+uv<span class="w"> </span>sync<span class="w"> </span>--force-reinstall
+</code></pre></div></p>
+<h2 id="performance-issues">Performance Issues<a class="headerlink" href="#performance-issues" title="Permanent link">&para;</a></h2>
+<h3 id="slow-template-generation">Slow Template Generation<a class="headerlink" href="#slow-template-generation" title="Permanent link">&para;</a></h3>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Use SSD storage</span>
+<span class="c1"># Close other applications</span>
+<span class="c1"># Use --dry-run to test without generation</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>test-bot<span class="w"> </span>-t<span class="w"> </span>production<span class="w"> </span>--dry-run
+</code></pre></div></p>
+<h3 id="high-memory-usage">High Memory Usage<a class="headerlink" href="#high-memory-usage" title="Permanent link">&para;</a></h3>
+<p><strong>Solution</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Close other applications</span>
+<span class="c1"># Use smaller templates for testing</span>
+<span class="c1"># Monitor memory usage</span>
+free<span class="w"> </span>-h
+</code></pre></div></p>
+<h2 id="common-error-messages">Common Error Messages<a class="headerlink" href="#common-error-messages" title="Permanent link">&para;</a></h2>
+<h3 id="invalidprojecterrorfield-code-message">"InvalidProjectError(field, code, message)"<a class="headerlink" href="#invalidprojecterrorfield-code-message" title="Permanent link">&para;</a></h3>
+<p><strong>Cause</strong>: Input validation failed</p>
+<p><strong>Solution</strong>:
+- Check the error message for specific details
+- Validate input parameters
+- Use <code>--dry-run</code> to test without creating files</p>
+<h3 id="templateloaderror">"TemplateLoadError"<a class="headerlink" href="#templateloaderror" title="Permanent link">&para;</a></h3>
+<p><strong>Cause</strong>: Template manifest is invalid</p>
+<p><strong>Solution</strong>:
+- Check template.toml syntax
+- Validate template structure
+- Use <code>easy-tgbot templates show &lt;template&gt;</code> to check metadata</p>
+<h3 id="generationerror">"GenerationError"<a class="headerlink" href="#generationerror" title="Permanent link">&para;</a></h3>
+<p><strong>Cause</strong>: Template rendering failed</p>
+<p><strong>Solution</strong>:
+- Check template files for syntax errors
+- Verify Jinja2 template syntax
+- Use <code>--dry-run</code> to see rendered templates</p>
+<h2 id="getting-help">Getting Help<a class="headerlink" href="#getting-help" title="Permanent link">&para;</a></h2>
+<h3 id="check-your-environment">Check Your Environment<a class="headerlink" href="#check-your-environment" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Run system check</span>
+easy-tgbot<span class="w"> </span>doctor
+
+<span class="c1"># Check Python version</span>
+python<span class="w"> </span>--version
+
+<span class="c1"># Check uv installation</span>
+uv<span class="w"> </span>--version
+</code></pre></div>
+<h3 id="debug-mode">Debug Mode<a class="headerlink" href="#debug-mode" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Enable verbose output</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>my-bot<span class="w"> </span>-t<span class="w"> </span>hello<span class="w"> </span>--verbose
+
+<span class="c1"># Check generated files</span>
+ls<span class="w"> </span>-la<span class="w"> </span>my-bot/
+</code></pre></div>
+<h3 id="community-support">Community Support<a class="headerlink" href="#community-support" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Documentation</strong>: Check the <a href="https://earl-of-cornwall.github.io/easy-tgbot-py/">full documentation</a></li>
+<li><strong>Issues</strong>: Search existing <a href="https://github.com/EarlOfCornwall/easy-tgbot-py/issues">GitHub issues</a></li>
+<li><strong>Discussions</strong>: Join <a href="https://github.com/EarlOfCornwall/easy-tgbot-py/discussions">GitHub discussions</a></li>
+<li><strong>Create Issue</strong>: Report new issues with detailed information</li>
+</ol>
+<h3 id="creating-a-good-bug-report">Creating a Good Bug Report<a class="headerlink" href="#creating-a-good-bug-report" title="Permanent link">&para;</a></h3>
+<p>When reporting issues, include:</p>
+<ol>
+<li><strong>Environment</strong>: OS, Python version, uv version</li>
+<li><strong>Steps to reproduce</strong>: Clear, step-by-step instructions</li>
+<li><strong>Expected behavior</strong>: What should happen</li>
+<li><strong>Actual behavior</strong>: What actually happened</li>
+<li><strong>Error messages</strong>: Full error traceback</li>
+<li><strong>Minimal reproduction</strong>: Simple code that demonstrates the issue</li>
+</ol>
+<p>Example:
+<div class="highlight"><pre><span></span><code><span class="c1"># Environment</span>
+OS:<span class="w"> </span>Ubuntu<span class="w"> </span><span class="m">22</span>.04
+Python:<span class="w"> </span><span class="m">3</span>.12.0
+uv:<span class="w"> </span><span class="m">0</span>.1.15
+
+<span class="c1"># Steps to reproduce</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>test-bot<span class="w"> </span>-t<span class="w"> </span>production
+<span class="nb">cd</span><span class="w"> </span>test-bot
+uv<span class="w"> </span>sync<span class="w"> </span>--locked
+
+<span class="c1"># Expected behavior</span>
+Bot<span class="w"> </span>should<span class="w"> </span>start<span class="w"> </span>without<span class="w"> </span>errors
+
+<span class="c1"># Actual behavior</span>
+Error:<span class="w"> </span>Can<span class="err">'</span>t<span class="w"> </span>connect<span class="w"> </span>to<span class="w"> </span>database
+
+<span class="c1"># Error message</span>
+Traceback<span class="w"> </span><span class="o">(</span>...
+sqlalchemy.exc.OperationalError:<span class="w"> </span><span class="o">(</span>psycopg2.OperationalError<span class="o">)</span><span class="w"> </span>connection<span class="w"> </span>to<span class="w"> </span>server<span class="w"> </span>failed
+
+<span class="c1"># Minimal reproduction</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>test-bot<span class="w"> </span>-t<span class="w"> </span>production<span class="w"> </span>--database<span class="w"> </span>postgresql
+</code></pre></div></p>
+<h2 id="prevention-tips">Prevention Tips<a class="headerlink" href="#prevention-tips" title="Permanent link">&para;</a></h2>
+<h3 id="regular-updates">Regular Updates<a class="headerlink" href="#regular-updates" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Keep easy-tgbot updated</span>
+pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>easy-tgbot
+
+<span class="c1"># Update generated projects</span>
+<span class="nb">cd</span><span class="w"> </span>my-bot
+uv<span class="w"> </span>sync<span class="w"> </span>--locked
+</code></pre></div>
+<h3 id="backup-important-projects">Backup Important Projects<a class="headerlink" href="#backup-important-projects" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Copy generated projects</span>
+cp<span class="w"> </span>-r<span class="w"> </span>my-bot<span class="w"> </span>my-bot-backup
+
+<span class="c1"># Commit to Git</span>
+<span class="nb">cd</span><span class="w"> </span>my-bot
+git<span class="w"> </span>add<span class="w"> </span>.
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Backup"</span>
+</code></pre></div>
+<h3 id="test-before-production">Test Before Production<a class="headerlink" href="#test-before-production" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Always test with --dry-run first</span>
+easy-tgbot<span class="w"> </span>new<span class="w"> </span>test-bot<span class="w"> </span>-t<span class="w"> </span>production<span class="w"> </span>--dry-run
+
+<span class="c1"># Test generated project</span>
+<span class="nb">cd</span><span class="w"> </span>test-bot
+uv<span class="w"> </span>run<span class="w"> </span>pytest
+</code></pre></div>
+<h3 id="monitor-dependencies">Monitor Dependencies<a class="headerlink" href="#monitor-dependencies" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Check for security updates</span>
+pip<span class="w"> </span>list<span class="w"> </span>--outdated
+
+<span class="c1"># Update specific packages</span>
+uv<span class="w"> </span>add<span class="w"> </span>package-name@latest
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/EarlOfCornwall" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/extra.js"></script>
+      
+    
+  </body>
+</html>
