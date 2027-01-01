@@ -1,7 +1,7 @@
 site_name: easy-tgbot
 site_description: Create production-ready Telegram bots in seconds
 site_author: EarlOfCornwall
-site_url: https://earl-of-cornwall.github.io/easy-tgbot-py/
+site_url: https://earlofcornwall.github.io/easy-tgbot-py/
 
 repo_name: EarlOfCornwall/easy-tgbot-py
 repo_url: https://github.com/EarlOfCornwall/easy-tgbot-py
@@ -53,9 +53,6 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/EarlOfCornwall
-  analytics:
-    provider: google
-    property: G-XXXXXXXXXX
 
 markdown_extensions:
   - admonition
