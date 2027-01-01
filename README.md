@@ -215,6 +215,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - 🐛 [Issues](https://github.com/EarlOfCornwall/easy-tgbot-py/issues)
 - 💬 [Discussions](https://github.com/EarlOfCornwall/easy-tgbot-py/discussions)
 
+## Other Languages
+
+- 📖 [README на русском](README.ru.md)
+
 ## Acknowledgments
 
 - Built with [aiogram](https://github.com/aiogram/aiogram) - the modern and asynchronous Telegram framework for Python
